@@ -10,6 +10,12 @@ really understood what they missed.
 Run `status.py` when the phase is `next_requested`. It lists `missed` (with
 the student's wrong answer) and `correct`, and gives `requested_count`.
 
+Students can mark each answer Sure / Unsure / Guessing, which changes what
+counts:
+- `lucky_guess` (right, but guessing) is listed under `missed`: they don't know it yet.
+- `confident_miss` (wrong, but sure) is the most important kind of miss: they hold a wrong idea. Give it 2 questions, aim a distractor squarely at their wrong answer, and make the rationale name the mix-up.
+- `shaky` (right, but unsure) concepts in `correct` are the best picks for review slots.
+
 Fill the round in this order; the validator checks each rule:
 
 1. **Review slots first: about 20% of the round** (at least 1, rounded: 2 of 10, 4 of 20) go to concepts the student got fully right. Pick ones that were hard, possibly lucky guesses (multiple choice on a hard idea), or connected to a missed concept. Retrieval of things you already know is what makes them stick, so these slots aren't optional.

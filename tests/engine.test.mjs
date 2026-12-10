@@ -106,3 +106,15 @@ test("answer and response text exist for every type", () => {
 test("letter grades", () => {
   assert.deepEqual([95, 85, 75, 65, 10].map(T.letterGrade), ["A", "B", "C", "D", "F"]);
 });
+
+test("confidence buckets and weak spots", () => {
+  assert.equal(T.confidenceBucket(1, "sure"), "knew");
+  assert.equal(T.confidenceBucket(1, "guess"), "lucky");
+  assert.equal(T.confidenceBucket(1, "unsure"), "lucky");
+  assert.equal(T.confidenceBucket(0, "sure"), "confident_miss");
+  assert.equal(T.confidenceBucket(0.5, "guess"), "gap");
+  assert.equal(T.confidenceBucket(1, null), null);
+  assert.ok(T.isWeak({ score: 1, confidence: "guess" }));
+  assert.ok(!T.isWeak({ score: 1, confidence: "unsure" }));
+  assert.ok(T.isWeak({ score: 0.5, confidence: "sure" }));
+});

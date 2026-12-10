@@ -68,13 +68,19 @@ def summarize(state):
         s = item_score(i, grading) or 0.0
         earned += s * pts
         possible += pts
+        conf = i.get("confidence")
         row = {"id": i["id"], "topic": q.get("topic"), "concept": q.get("concept"),
                "type": q.get("type"), "angle": q.get("angle"), "prompt": q.get("prompt"),
-               "student_response": i.get("response"), "score": round(s, 2)}
-        (right if s >= 0.999 else missed).append(row)
+               "student_response": i.get("response"), "score": round(s, 2), "confidence": conf}
+        if s < 0.999 and conf == "sure":
+            row["confident_miss"] = True  # likely a misconception: aim a distractor at it
+        if s >= 0.999 and conf == "guess":
+            row["lucky_guess"] = True     # right by luck: treat as missed
+        (right if s >= 0.999 and conf != "guess" else missed).append(row)
     out["percent"] = round(100 * earned / possible, 1) if possible else 0
     out["missed"] = missed
-    out["correct"] = [{"id": x["id"], "topic": x["topic"], "concept": x["concept"]} for x in right]
+    out["correct"] = [{"id": x["id"], "topic": x["topic"], "concept": x["concept"],
+                       "shaky": x["confidence"] == "unsure"} for x in right]
 
     nr = state.get("next_request")
     if nr and int(nr.get("after_round", -1)) == n:

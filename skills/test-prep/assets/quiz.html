@@ -69,6 +69,7 @@ button:disabled{opacity:.5;cursor:default}
 .why{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:10px}
 .src{font-size:.88rem;color:var(--muted);margin-top:8px}
 .src a{color:var(--accent)}
+.quote{font-style:italic;margin-top:4px}
 ul.plain{margin:4px 0;padding-left:1.2em}
 .bars{display:flex;gap:14px;align-items:flex-end;height:150px;padding:10px 0 0}
 .bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:0 0 56px}
@@ -77,6 +78,10 @@ ul.plain{margin:4px 0;padding-left:1.2em}
 .bar .lab{font-size:.8rem;color:var(--muted);margin-top:4px}
 .spinner{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
+.conf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.conf button.on,.seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bucket-lucky{background:var(--warnbg);color:var(--warn)} .bucket-confident_miss{background:var(--badbg);color:var(--bad)}
+.bucket-knew{background:var(--goodbg);color:var(--good)} .bucket-gap{background:var(--soft)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0}
 .seg button.on{background:var(--accent);color:var(--accent-ink)}
@@ -103,7 +108,7 @@ ul.plain{margin:4px 0;padding-left:1.2em}
 <script src="engine.js"></script>
 <script>
 "use strict";
-const S = { state:null, round:null, answers:{}, startedAt:null, timerEnd:null, timerId:null,
+const S = { state:null, round:null, answers:{}, conf:{}, startedAt:null, timerEnd:null, timerId:null,
             poll:null, lastJSON:"", filter:"all", confirmSubmit:false, viewRound:null };
 
 /* ---------- small helpers ---------- */
@@ -137,7 +142,7 @@ async function api(path, body){
 function rounds(){ return (S.state && S.state.rounds) || []; }
 function latest(){ const r=rounds(); return r[r.length-1]; }
 function storeKey(n){ const s=S.state.session||{}; return "tp:"+(s.id||s.title||location.port)+":"+n; }
-function saveLocal(){ try{ localStorage.setItem(storeKey(S.round.round), JSON.stringify({answers:S.answers, startedAt:S.startedAt, timerEnd:S.timerEnd})); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(storeKey(S.round.round), JSON.stringify({answers:S.answers, conf:S.conf, startedAt:S.startedAt, timerEnd:S.timerEnd})); }catch(e){} }
 function loadLocal(n){ try{ return JSON.parse(localStorage.getItem(storeKey(n))||"null"); }catch(e){ return null; } }
 function showVal(v){ return Array.isArray(v) ? h("ul",{class:"plain"}, v.map(x=>h("li",{},x))) : h("span",{},v); }
 /* ---------- quiz view ---------- */
@@ -214,7 +219,15 @@ function questionCard(q, i){
     h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1)), h("span",{class:"tag"},typeLabel(q))),
     q.passage ? h("div",{class:"passage"},q.passage) : null,
     !inPrompt && q.prompt ? h("p",{class:"prompt"},q.prompt) : null,
-    renderInput(q));
+    renderInput(q),
+    confidenceRow(q));
+}
+function confidenceRow(q){
+  const row = h("div",{class:"conf",role:"group","aria-label":"How sure are you?"}, h("span",{class:"hint",style:"margin:0"},"How sure are you?"));
+  const draw = () => fill(row, h("span",{class:"hint",style:"margin:0"},"How sure are you?"),
+    [["sure","Sure"],["unsure","Unsure"],["guess","Guessing"]].map(([v,label])=>h("button",{type:"button",class:"small"+(S.conf[q.id]===v?" on":""),
+      "aria-pressed":S.conf[q.id]===v?"true":"false", onclick:()=>{ S.conf[q.id] = S.conf[q.id]===v ? undefined : v; saveLocal(); draw(); }}, label)));
+  draw(); return row;
 }
 function answeredCount(){ return S.round.quiz.questions.filter(q=>q.type==="ordering" || !isBlank(S.answers[q.id]) && !(q.type==="two_part" && (S.answers[q.id].a==null || isBlank(S.answers[q.id].b)))).length; }
 function updateProgress(){ const el=document.getElementById("progress"); if(el) el.textContent = answeredCount()+" of "+S.round.quiz.questions.length+" answered"; }
@@ -224,6 +237,7 @@ function renderQuiz(r){
   S.round = r;
   const saved = loadLocal(r.round);
   S.answers = (saved && saved.answers) || {};
+  S.conf = (saved && saved.conf) || {};
   S.startedAt = (saved && saved.startedAt) || Date.now();
   S.timerEnd = (saved && saved.timerEnd) || null;
   const quiz = r.quiz, sess = S.state.session || {};
@@ -269,7 +283,7 @@ async function submit(timedOut){
   const items = S.round.quiz.questions.map(q=>{
     const resp = q.type==="ordering" ? (S.answers[q.id] || shuffled(q.items.length,q.id)) : (S.answers[q.id] ?? null);
     const g = grade(q, resp);
-    return {id:q.id, type:q.type, topic:q.topic, concept:q.concept, response:resp, score:g.score, needs_review:!!g.needs_review, parts:g.parts};
+    return {id:q.id, type:q.type, topic:q.topic, concept:q.concept, response:resp, score:g.score, needs_review:!!g.needs_review, parts:g.parts, confidence:S.conf[q.id]||null};
   });
   const body = {round:S.round.round, submitted_at:new Date().toISOString(), duration_seconds:Math.round((Date.now()-S.startedAt)/1000), timed_out:!!timedOut, items};
   try { await api("/api/results", body); }
@@ -284,8 +298,11 @@ function resultCard(q, it, i){
   const v = verdictOf(it.score);
   const label = v==="good" ? "Correct" : v==="part" ? `Partly correct (${Math.round(it.score*100)}%)` : "Not correct";
   const reasons = v==="good" ? [] : whyMissed(q, it);
+  const bucket = confidenceBucket(it.score, it.confidence);
+  if (bucket==="confident_miss") reasons.unshift("You were sure about this one, so it's worth extra attention: it may be a mix-up you've been carrying, not just a gap.");
+  if (bucket==="lucky") reasons.unshift("You got this right but weren't sure, so it will come back in your next round.");
   return h("section",{class:"card res "+v},
-    h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1)+" · ", h("span",{class:"verdict "+v},label)), h("span",{class:"tag"},q.topic||typeLabel(q))),
+    h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1)+" · ", h("span",{class:"verdict "+v},label), bucket && bucket!=="knew" ? h("span",{class:"tag bucket-"+bucket,style:"margin-left:8px"},BUCKET_LABEL[bucket]) : null), h("span",{class:"tag"},q.topic||typeLabel(q))),
     q.passage ? h("div",{class:"passage"},q.passage) : null,
     q.prompt ? h("p",{class:"prompt"},q.type==="inline_choice" ? q.prompt.replace(/\{\{\d+\}\}/g,"____") : q.prompt) : null,
     q.type==="two_part" ? h("p",{class:"prompt"},"A: "+q.part_a.prompt+"\nB: "+q.part_b.prompt) : null,
@@ -294,7 +311,14 @@ function resultCard(q, it, i){
     h("div",{class:"why"},
       reasons.length ? reasons.map(x=>h("p",{style:"margin:0 0 6px"},x)) : null,
       h("p",{style:"margin:0"}, h("b",{},v==="good"?"Why it's right: ":"Explanation: "), q.explanation||"")),
-    sourcesOf(q).length ? h("div",{class:"src"},"Source: ", sourcesOf(q).map((s,k)=>[k?" · ":"", s.url ? h("a",{href:s.url,target:"_blank",rel:"noopener"},s.title) : s.title])) : null);
+    sourcesOf(q).length ? h("div",{class:"src"},"Source: ", sourcesOf(q).map((s,k)=>[k?" · ":"", s.url ? h("a",{href:s.url,target:"_blank",rel:"noopener"},s.title) : s.title]),
+      sourcesOf(q).filter(s=>s.quote).map(s=>h("div",{class:"quote"},"Source says: “"+s.quote+"”"))) : null);
+}
+function confidenceSummary(items){
+  const counts = {}; let rated = 0;
+  for (const it of items){ const b = confidenceBucket(it.score, it.confidence); if (b){ counts[b]=(counts[b]||0)+1; rated++; } }
+  if (!rated) return null;
+  return h("div",{class:"chips",style:"margin-top:12px"}, ["knew","lucky","confident_miss","gap"].filter(b=>counts[b]).map(b=>h("span",{class:"tag bucket-"+b},BUCKET_LABEL[b]+": "+counts[b])));
 }
 function historyCard(){
   const done = rounds().filter(isComplete);
@@ -310,7 +334,8 @@ function renderResults(r){
   const qs = Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
   const items = finalItems(r); const t = totals(r);
   const missed = items.filter(i=>i.score<0.999);
-  const concepts = [...new Set(missed.map(i=>(qs[i.id]||{}).concept).filter(Boolean))];
+  const weak = items.filter(isWeak);
+  const concepts = [...new Set(weak.map(i=>(qs[i.id]||{}).concept).filter(Boolean))];
   const isLatest = latest().round === r.round;
   const nr = S.state.next_request;
   const waitingNext = isLatest && nr && nr.after_round===r.round;
@@ -331,6 +356,7 @@ function renderResults(r){
       h("div",{style:"flex:1;min-width:200px"},
         h("div",{}, `${items.length-missed.length} right · ${missed.length} to review`),
         r.results.duration_seconds ? h("div",{class:"sub",style:"margin:0"}, "Time: "+fmtTime(r.results.duration_seconds)+(r.results.timed_out?" (time ran out)":"")) : null)),
+      confidenceSummary(items),
       concepts.length ? [h("div",{style:"margin-top:14px;font-weight:600"},"Ideas to review"), h("div",{class:"chips"},concepts.map(c=>h("span",{class:"chip"},c)))] : h("p",{style:"margin:14px 0 0"},"Perfect score. Nice work!"),
       h("p",{class:"sub",style:"margin:12px 0 0;font-size:.85rem"},"Letter grade uses a common scale (A 90+, B 80+, C 70+, D 60+). Your school's scale may differ.")),
     historyCard(),
@@ -342,8 +368,8 @@ function renderResults(r){
     isLatest ? h("div",{class:"card",id:"nextbox"},
       h("h2",{},"Keep practicing"),
       waitingNext ? h("p",{},h("span",{class:"spinner"}),`Claude is writing round ${r.round+1}. This usually takes a minute or two and the page will switch by itself. If nothing happens, go back to Claude and say “next round.”`)
-      : [h("p",{}, missed.length
-          ? `Round ${r.round+1} will ask about the ${missed.length} question${missed.length>1?"s":""} you missed in new ways, so you have to really know the idea, not just remember the wording. It mixes in a few you got right to make sure they stick.`
+      : [h("p",{}, weak.length
+          ? `Round ${r.round+1} will ask about the ${weak.length} question${weak.length>1?"s":""} you missed${weak.length>missed.length?" or guessed":""} in new ways, so you have to really know the idea, not just remember the wording. It mixes in a few you got right to make sure they stick.`
           : `Round ${r.round+1} will ask about the same ideas in new ways to check that you really know them.`),
          h("div",{class:"row"}, "How many questions?", countInp,
            h("button",{class:"primary",type:"button",onclick:async e=>{e.target.disabled=true;

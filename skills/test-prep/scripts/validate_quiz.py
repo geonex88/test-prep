@@ -287,7 +287,8 @@ def check_followup(quiz, path, errors, warnings):
         s = grading.get(it["id"], {}).get("score") if it.get("needs_review") else it.get("score")
         c = pq.get(it["id"], {}).get("concept")
         if c:
-            (right if (s or 0) >= 0.999 else missed).add(c)
+            ok = (s or 0) >= 0.999 and it.get("confidence") != "guess"  # a lucky guess counts as missed
+            (right if ok else missed).add(c)
     right -= missed
 
     try:
@@ -317,10 +318,25 @@ def check_followup(quiz, path, errors, warnings):
             errors.append(f"{q.get('id')}: same format and angle as {b}; change at least one")
 
 
+def check_factcheck(qs, path, errors):
+    fc_path = Path(path).resolve().parent / "factcheck.json"
+    try:
+        fc = json.loads(fc_path.read_text(encoding="utf-8")).get("questions", {})
+    except (FileNotFoundError, json.JSONDecodeError):
+        errors.append(f"no readable {fc_path.name}; run the independent fact-check (references/fact-check.md)")
+        return
+    for q in qs:
+        v = (fc.get(q.get("id")) or {}).get("verdict")
+        if v != "confirmed":
+            errors.append(f"{q.get('id')}: fact-check verdict is {v or 'missing'}; fix it and re-check")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("quiz")
     ap.add_argument("--fix-order", action="store_true")
+    ap.add_argument("--require-factcheck", action="store_true",
+                    help="fail unless factcheck.json beside the quiz confirms every question")
     a = ap.parse_args()
 
     path = Path(a.quiz)
@@ -358,6 +374,8 @@ def main():
 
     if rnd >= 2:
         check_followup(quiz, path, errors, warnings)
+    if a.require_factcheck:
+        check_factcheck(qs, path, errors)
 
     # copied wording from an earlier round
     prev = previous_prompts(path, rnd)

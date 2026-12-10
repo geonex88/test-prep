@@ -64,7 +64,7 @@ uses it, or an integer `grade` in quiz.json, to check reading level.
 | `concept` | yes | the single idea tested, short and specific ("osmosis moves water, not solutes"). Round 2 is built from missed concepts, so name concepts the same way each time. |
 | `prompt` | yes (not for `two_part`) | the question itself |
 | `explanation` | yes | 1-3 plain sentences on why the right answer is right. Students see it on every question, right or wrong. |
-| `source` | yes | `{"title": "OpenStax Biology 2e, 5.2 Passive Transport", "url": "https://openstax.org/..."}`. Use `"sources": [...]` for more than one. Facts from the student's own review sheet get `{"title": "Your review sheet", "type": "student_material"}`. |
+| `source` | yes | `{"title": "OpenStax Biology 2e, 5.2 Passive Transport", "url": "https://openstax.org/..."}`. Use `"sources": [...]` for more than one. Facts from the student's own review sheet get `{"title": "Your review sheet", "type": "student_material"}`. After the fact-check, add `"quote"`: the short excerpt that backs the answer, which the student sees as "Source says: …". |
 | `passage` | no | a reading passage, data table (as text) or scenario shown above the prompt |
 | `points` | no | default 1 |
 | `difficulty` | no | `easy`, `medium`, `hard` |

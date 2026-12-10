@@ -156,7 +156,8 @@ class ServerAndStatusTests(TempSession):
         summ = lambda: status.summarize(server.session_state(self.session))
         self.assertEqual(summ()["phase"], "taking")
         items = [{"id": "r1-q04", "type": "fill_blank", "response": ["membrain"], "score": None, "needs_review": True},
-                 {"id": "r1-q01", "type": "mc", "response": 1, "score": 0, "needs_review": False}]
+                 {"id": "r1-q01", "type": "mc", "response": 1, "score": 0, "needs_review": False, "confidence": "sure"},
+                 {"id": "r1-q03", "type": "true_false", "response": False, "score": 1, "needs_review": False, "confidence": "guess"}]
         self.assertEqual(self.post("/api/results", {"round": 1, "items": items}), 200)
         self.assertEqual(self.post("/api/results", {"round": 1, "items": items}), 409)
         s = summ()
@@ -165,7 +166,10 @@ class ServerAndStatusTests(TempSession):
         (self.session / "round-1" / "grading.json").write_text(json.dumps({"questions": {"r1-q04": {"score": 1}}}))
         s = summ()
         self.assertEqual(s["phase"], "graded")
-        self.assertEqual(s["percent"], 50.0)
+        self.assertAlmostEqual(s["percent"], 66.7)
+        by_id = {m["id"]: m for m in s["missed"]}
+        self.assertTrue(by_id["r1-q01"]["confident_miss"])
+        self.assertTrue(by_id["r1-q03"]["lucky_guess"])
         self.assertEqual(self.post("/api/next", {"after_round": 1, "count": 7}), 200)
         s = summ()
         self.assertEqual((s["phase"], s["requested_count"]), ("next_requested", 7))

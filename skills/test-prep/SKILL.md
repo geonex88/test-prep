@@ -20,6 +20,7 @@ The pieces:
 - `references/question-formats.md`: quiz.json layout and every question type. **Read before writing questions.**
 - `references/sources.md`: trusted US sources by subject. **Read before researching.**
 - `references/rewording.md`: how to write round 2+. **Read before writing a follow-up round.**
+- `references/fact-check.md`: the independent fact-check every round goes through before the student sees it
 
 Below, `SKILL_DIR` means the folder this file is in.
 
@@ -87,7 +88,6 @@ Then mix the order and check the file:
 
 ```bash
 python3 SKILL_DIR/scripts/validate_quiz.py <session>/round-1/quiz.draft.json --fix-order
-mv <session>/round-1/quiz.draft.json <session>/round-1/quiz.json   # only once it says OK
 ```
 
 `--fix-order` shuffles the questions so neighboring questions come from
@@ -96,6 +96,19 @@ purpose: a real test jumps around, and switching topics makes the student
 pull each idea from memory instead of coasting on the one before. Fix every
 ERROR and rerun until it says OK. Take the warnings seriously, especially
 reading level.
+
+### Independent fact-check, then publish
+
+Read `references/fact-check.md` and run the independent fact-check: a fresh
+subagent if you can start one, otherwise a separate pass of your own. It
+writes `factcheck.json` beside the draft. Fix or drop every question that
+isn't `confirmed`, copy each confirmed quote into `source.quote` (the
+student sees it under the explanation), then publish:
+
+```bash
+python3 SKILL_DIR/scripts/validate_quiz.py <session>/round-1/quiz.draft.json --require-factcheck
+mv <session>/round-1/quiz.draft.json <session>/round-1/quiz.json   # only once it says OK
+```
 
 ## 5. Open the quiz
 
@@ -146,9 +159,10 @@ page. Read `references/rewording.md` and write `round-(N+1)/quiz.draft.json` fro
 the `missed` and `correct` lists, with `requested_count` questions: about
 20% review of concepts they got right, then every missed concept asked from
 a new angle (and often a new format). New scenarios bring new facts, so
-research and cite them the same way as in round 1. Run the validator with `--fix-order` (it also rejects
-wording copied from earlier rounds), rename the draft to `quiz.json` once it
-passes, then delete `<session>/next-request.json`.
+research and cite them the same way as in round 1. Run the validator with
+`--fix-order` (it also rejects wording copied from earlier rounds), run the
+independent fact-check, validate with `--require-factcheck`, rename the draft
+to `quiz.json`, then delete `<session>/next-request.json`.
 The page switches to the new round by itself. Start `status.py --wait`
 again.
 

@@ -128,13 +128,24 @@ function whyMissed(q, it){
   if (q.type==="numeric" && parseNum(r)===null && !isBlank(r)) out.push("Your answer couldn't be read as a number.");
   return out;
 }
+/* Confidence: "sure" | "unsure" | "guess" (optional, per question).
+   knew = right and sure; lucky = right but guessing/unsure; confident_miss = wrong but sure
+   (a misconception, the most important miss to fix); gap = wrong and knew it was shaky. */
+function confidenceBucket(score, conf){
+  if (!conf || score==null) return null;
+  const right = score >= 0.999;
+  if (right) return conf==="sure" ? "knew" : "lucky";
+  return conf==="sure" ? "confident_miss" : "gap";
+}
+const BUCKET_LABEL = { knew:"Knew it", lucky:"Got lucky", confident_miss:"Sure, but wrong", gap:"Knew it was shaky" };
+function isWeak(it){ return it.score < 0.999 || it.confidence === "guess"; }
 function suggestCount(r){
-  const items=finalItems(r); const missed=items.filter(i=>i.score<0.999).length; const right=items.length-missed;
+  const items=finalItems(r); const missed=items.filter(isWeak).length; const right=items.length-missed;
   return Math.max(5, Math.min(200, missed*2 + Math.ceil(right*0.25)));
 }
 function csvCell(v){ v=asText(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
 
 const TP = { L, seeded, shuffled, norm, isBlank, sameSet, parseNum, pct, letterGrade, fmtTime, sourcesOf,
   finalItems, isComplete, totals, grade, choiceText, answerText, responseText, asText, typeLabel,
-  verdictOf, whyMissed, suggestCount, csvCell };
+  verdictOf, whyMissed, suggestCount, csvCell, confidenceBucket, BUCKET_LABEL, isWeak };
 if (typeof module !== "undefined" && module.exports) module.exports = TP;
