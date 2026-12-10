@@ -266,6 +266,57 @@ def previous_prompts(quiz_path, this_round):
     return seen
 
 
+def check_followup(quiz, path, errors, warnings):
+    """Round 2+: the round must answer the student's request and their misses."""
+    session = Path(path).resolve().parent.parent
+    rnd, qs = quiz["round"], quiz["questions"]
+    prev_dir = session / f"round-{rnd - 1}"
+    try:
+        prev = json.loads((prev_dir / "quiz.json").read_text(encoding="utf-8"))
+        results = json.loads((prev_dir / "results.json").read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        warnings.append(f"no graded round {rnd - 1} found next to this file; skipped follow-up checks")
+        return
+    try:
+        grading = json.loads((prev_dir / "grading.json").read_text(encoding="utf-8")).get("questions", {})
+    except (FileNotFoundError, json.JSONDecodeError):
+        grading = {}
+    pq = {q["id"]: q for q in prev.get("questions", [])}
+    missed, right = set(), set()
+    for it in results.get("items", []):
+        s = grading.get(it["id"], {}).get("score") if it.get("needs_review") else it.get("score")
+        c = pq.get(it["id"], {}).get("concept")
+        if c:
+            (right if (s or 0) >= 0.999 else missed).add(c)
+    right -= missed
+
+    try:
+        req = json.loads((session / "next-request.json").read_text(encoding="utf-8"))
+        if int(req.get("after_round", -1)) == rnd - 1 and len(qs) != int(req.get("count", len(qs))):
+            errors.append(f"the student asked for {req['count']} questions; this round has {len(qs)}")
+    except (FileNotFoundError, json.JSONDecodeError, ValueError):
+        pass
+
+    concepts = [q.get("concept") for q in qs]
+    uncovered = sorted(missed - set(concepts))
+    if uncovered and len(qs) >= len(missed):
+        errors.append(f"missed concepts with no question in this round: {uncovered} "
+                      "(use the exact concept names from the earlier round)")
+    review = sum(1 for c in concepts if c in right)
+    want = max(1, round(0.2 * len(qs))) if right else 0
+    if review < want and len(qs) - want >= len(missed):
+        errors.append(f"only {review} question(s) review concepts the student got right; "
+                      f"use at least {want} (about 20%) so they stick")
+    for q in qs:
+        b = q.get("based_on")
+        if not b or not q.get("angle"):
+            errors.append(f"{q.get('id')}: follow-up questions need 'based_on' and 'angle'")
+            continue
+        o = pq.get(b) or {}
+        if o and o.get("type") == q.get("type") and o.get("angle") == q.get("angle"):
+            errors.append(f"{q.get('id')}: same format and angle as {b}; change at least one")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("quiz")
@@ -304,6 +355,9 @@ def main():
     for i, q in enumerate(qs):
         check_question(q, i, errors, warnings)
     check_order(qs, errors)
+
+    if rnd >= 2:
+        check_followup(quiz, path, errors, warnings)
 
     # copied wording from an earlier round
     prev = previous_prompts(path, rnd)

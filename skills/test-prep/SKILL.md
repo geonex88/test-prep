@@ -63,6 +63,11 @@ topic matters (how much space the review sheet gives it, or its weight in the
 blueprint), unless the user asks otherwise. Leave out a fact you can't
 confirm rather than guess.
 
+If an official state site blocks you (403, timeouts, DNS errors are common
+on `.gov` education sites), use the fallbacks in `references/sources.md`
+section 7 instead of giving up on the standard, and say in your final message
+which version you used.
+
 ## 4. Write the questions
 
 Read `references/question-formats.md`. Then write
@@ -74,6 +79,7 @@ right away.
 - **Mix the formats** the student picked, in roughly even amounts, choosing for each concept the format that tests it best.
 - **Every question** gets a `topic`, a specific `concept`, an `explanation` a student can learn from, and a `source` with a real URL. Multiple-choice questions get `rationales` that explain each wrong choice. That's what turns a miss into a lesson.
 - **Mix difficulty**: about 30% easy, 50% medium, 20% hard by default, and include some questions that apply the idea to a new situation, not only recall.
+- **Fact-check before you validate.** For each question, make sure the page in its `source` actually states the fact the answer depends on. If you're working from memory for any detail, open a source for it or change the question.
 - **Write original questions.** Use released state items as a model for style, but don't copy them.
 - For 50+ questions, write them in batches of about 25 by topic, keeping ids unique (`r1-q01` …). If you can run subagents, giving each one a topic batch is fine. Merge everything into one file.
 
@@ -137,9 +143,10 @@ background again.
 
 **`next_requested`**: the student pressed "Make round N+1" on the results
 page. Read `references/rewording.md` and write `round-(N+1)/quiz.draft.json` from
-the `missed` and `correct` lists, with `requested_count` questions: every
-missed concept asked from a new angle (and often in a new format), plus a
-few they got right. Run the validator with `--fix-order` (it also rejects
+the `missed` and `correct` lists, with `requested_count` questions: about
+20% review of concepts they got right, then every missed concept asked from
+a new angle (and often a new format). New scenarios bring new facts, so
+research and cite them the same way as in round 1. Run the validator with `--fix-order` (it also rejects
 wording copied from earlier rounds), rename the draft to `quiz.json` once it
 passes, then delete `<session>/next-request.json`.
 The page switches to the new round by itself. Start `status.py --wait`

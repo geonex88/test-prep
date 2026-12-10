@@ -10,10 +10,13 @@ really understood what they missed.
 Run `status.py` when the phase is `next_requested`. It lists `missed` (with
 the student's wrong answer) and `correct`, and gives `requested_count`.
 
-1. **Every missed concept** gets 1-2 new questions (2 if the student missed it badly or the concept is central, 1 if it was a near miss or partial credit).
-2. **About 20-30% of the round** comes from concepts they got right, prioritizing ones that were hard, partly lucky (multiple choice on a hard concept), or that connect to a missed concept.
-3. **Hit `requested_count`.** If it's more than the above fills, add new questions on neighboring concepts from the same topics, or ask about missed concepts a third way. If it's less, keep the missed concepts first.
-4. Topics stay mixed: run `validate_quiz.py --fix-order` as always.
+Fill the round in this order; the validator checks each rule:
+
+1. **Review slots first: about 20% of the round** (at least 1, rounded: 2 of 10, 4 of 20) go to concepts the student got fully right. Pick ones that were hard, possibly lucky guesses (multiple choice on a hard idea), or connected to a missed concept. Retrieval of things you already know is what makes them stick, so these slots aren't optional.
+2. **Every missed concept gets at least 1 question** (partial credit counts as missed). Use the exact `concept` names from the earlier round.
+3. **Spend what's left on the misses that matter most**: a second question for concepts missed outright (score 0) or central to the unit, then a third angle on the worst ones.
+4. **Hit `requested_count` exactly.** If the count is too small to fit steps 1 and 2, keep step 2 (every miss once) and give review whatever is left. If it's larger than all of the above, add new questions on neighboring concepts from the same topics.
+5. Topics stay mixed (`--fix-order`).
 
 Set `based_on` to the earlier question's id and `angle` to the angle you used,
 so the next round can pick a *different* angle again.
@@ -49,6 +52,7 @@ Good progressions for a missed concept:
 
 ## Rules
 
+- **Check every new fact against a page you open now.** A new scenario brings new facts (a dog's chromosome count, a different date, a new example organism). Open a trusted source that states each one and cite that page. Reusing a round-1 source is fine only when the fact is on that page.
 - **New wording, same idea, same difficulty or a step deeper.** Don't make it easier to get it right. Do make it clearer if the first version's wording was the problem.
 - **Don't reuse a scenario, example, number set or passage** from an earlier round. New numbers in math; new situations in science and history.
 - **Aim distractors at the student's actual mistake.** If they picked "diffusion" for osmosis, include a choice that tests exactly that confusion, and explain it in the rationale.

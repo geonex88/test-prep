@@ -12,6 +12,7 @@ Contents
 4. Released test items (how real tests ask)
 5. Sources to avoid
 6. Copyright: write original questions
+7. When an official site blocks you
 
 ---
 
@@ -118,3 +119,18 @@ Facts aren't copyrighted, but the wording of test items and textbooks is.
 - Write every question in your own words. Use released items only as a guide to style and difficulty.
 - Reading passages: use public-domain texts (Project Gutenberg, US government documents, which are public domain) or short excerpts with a citation. Don't paste long passages from copyrighted books.
 - Openly licensed content such as OpenStax (CC BY) can be adapted with attribution, which the `source` field provides.
+
+## 7. When an official site blocks you
+
+State education and legal sites often refuse automated requests (403
+Forbidden, timeouts, DNS failures). Don't give up on the standard; try these
+in order:
+
+1. **The same document as a PDF on the same agency's domain.** Search `site:<agency domain> <course> standards pdf` (e.g. `site:doe.virginia.gov civics economics standards pdf`, `site:tea.texas.gov biology TEKS pdf`). Agencies often post standards, curriculum frameworks and blueprints as PDFs, which load when the HTML pages don't.
+2. **An official partner site** run for the agency: Texas Gateway (texasgateway.org, TEA), CPALMS (cpalms.org, Florida), the state's education service centers or regional offices.
+3. **An Internet Archive snapshot** of the official page: `https://web.archive.org/web/2026/<official URL>`. Cite the original URL and note that you read the archived copy.
+4. **A state-adopted national standard** (Common Core, NGSS) when the state uses it as written, which the state's adoption page or a news release confirms.
+5. **Last resort, scope only:** an unofficial copy (a teacher site or study site) can tell you the standard's number and scope, never facts for questions. Say in your final message that you couldn't reach the official text and which copy you used.
+
+Never get around a block by pretending to be a browser or by other tricks;
+use another route.
