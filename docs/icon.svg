@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563d6"/><stop offset="1" stop-color="#173f99"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <!-- answer sheet -->
+  <rect x="262" y="196" width="500" height="632" rx="56" fill="#ffffff"/>
+  <!-- rows: bubble + line -->
+  <g fill="none" stroke-width="26" stroke-linecap="round">
+    <circle cx="352" cy="338" r="40" stroke="#c9d4ea"/>
+    <line x1="430" y1="338" x2="672" y2="338" stroke="#c9d4ea"/>
+    <circle cx="352" cy="512" r="40" stroke="#c9d4ea"/>
+    <line x1="430" y1="512" x2="672" y2="512" stroke="#c9d4ea"/>
+    <circle cx="352" cy="686" r="40" stroke="#c9d4ea"/>
+    <line x1="430" y1="686" x2="600" y2="686" stroke="#c9d4ea"/>
+  </g>
+  <!-- filled answers -->
+  <circle cx="352" cy="338" r="40" fill="#1f9d55"/>
+  <circle cx="352" cy="512" r="40" fill="#1f9d55"/>
+  <circle cx="352" cy="686" r="40" fill="#f2a516"/>
+  <!-- big check -->
+  <path d="M560 716 L650 806 L842 590" fill="none" stroke="#ffffff" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M560 716 L650 806 L842 590" fill="none" stroke="#1f9d55" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

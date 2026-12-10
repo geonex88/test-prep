@@ -1,7 +1,7 @@
 ---
 name: test-prep
 description: Build practice tests, quizzes, and test or quiz reviews for US students (K-12, college, AP, certification and license exams) from trusted, cited sources, then run them as an interactive page in the browser that grades the student, explains every miss, and writes a reworded follow-up round focused on what they got wrong. Use this whenever someone asks for help studying for a test or quiz, wants practice questions, a test review, a study quiz, a review game, flashcard-style questions or a printable test, shares a review sheet or study guide to quiz on, or is a teacher or parent making a quiz, even if they don't say "test prep".
-compatibility: Needs Python 3.8+ and a web browser on the same machine (works in Claude Code and other local agents). Web search and fetch are needed to cite sources.
+compatibility: Needs Python 3.9+ and a web browser on the same machine (works in Claude Code and other local agents). Web search and fetch are needed to cite sources.
 ---
 
 # Test Prep
