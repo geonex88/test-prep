@@ -1,0 +1,287 @@
+{
+  "round": 1,
+  "title": "Cells Review (example)",
+  "grade": 9,
+  "instructions": "Answer every question. Blank answers count as wrong.",
+  "settings": {
+    "timer_minutes": null
+  },
+  "based_on_round": null,
+  "questions": [
+    {
+      "id": "r1-q04",
+      "type": "fill_blank",
+      "topic": "Organelles",
+      "concept": "cell membrane function",
+      "angle": "reverse",
+      "prompt": "The ___ controls what goes into and out of the cell.",
+      "answers": [
+        [
+          "cell membrane",
+          "plasma membrane",
+          "membrane"
+        ]
+      ],
+      "explanation": "The cell (plasma) membrane is selectively permeable: it lets some things through and keeps others out.",
+      "source": {
+        "title": "OpenStax Biology 2e, 5.1 Components and Structure",
+        "url": "https://openstax.org/books/biology-2e/pages/5-1-components-and-structure"
+      }
+    },
+    {
+      "id": "r1-q08",
+      "type": "classify",
+      "topic": "Membrane transport",
+      "concept": "passive vs active transport",
+      "angle": "classify",
+      "prompt": "Sort each example by type of transport.",
+      "categories": [
+        "Passive (no energy)",
+        "Active (uses energy)"
+      ],
+      "items": [
+        {
+          "text": "Oxygen diffusing into a cell",
+          "category": 0
+        },
+        {
+          "text": "Sodium-potassium pump",
+          "category": 1
+        },
+        {
+          "text": "Water moving by osmosis",
+          "category": 0
+        }
+      ],
+      "explanation": "Passive transport moves things down their concentration gradient with no energy. Pumps use ATP to move things against the gradient.",
+      "source": {
+        "title": "OpenStax Biology 2e, 5.3 Active Transport",
+        "url": "https://openstax.org/books/biology-2e/pages/5-3-active-transport"
+      }
+    },
+    {
+      "id": "r1-q03",
+      "type": "true_false",
+      "topic": "Cell types",
+      "concept": "prokaryotes lack a nucleus",
+      "angle": "true_false_fix",
+      "prompt": "Bacteria cells have a nucleus.",
+      "answer": false,
+      "correction": "Bacteria are prokaryotes. They have no nucleus; their DNA sits in the cytoplasm.",
+      "explanation": "Prokaryotic cells, like bacteria, have no nucleus or other membrane-bound organelles.",
+      "source": {
+        "title": "OpenStax Biology 2e, 4.2 Prokaryotic Cells",
+        "url": "https://openstax.org/books/biology-2e/pages/4-2-prokaryotic-cells"
+      }
+    },
+    {
+      "id": "r1-q06",
+      "type": "matching",
+      "topic": "Organelles",
+      "concept": "organelle jobs",
+      "angle": "definition",
+      "prompt": "Match each organelle to its job.",
+      "left": [
+        "Mitochondria",
+        "Ribosome",
+        "Golgi apparatus"
+      ],
+      "right": [
+        "Packages and ships proteins",
+        "Makes proteins",
+        "Releases energy from food",
+        "Stores water"
+      ],
+      "answer": [
+        2,
+        1,
+        0
+      ],
+      "explanation": "Mitochondria release energy (ATP), ribosomes build proteins, and the Golgi packages and ships them.",
+      "source": {
+        "title": "OpenStax Biology 2e, 4.3 Eukaryotic Cells",
+        "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells"
+      }
+    },
+    {
+      "id": "r1-q07",
+      "type": "ordering",
+      "topic": "Cell division",
+      "concept": "mitosis phase order",
+      "angle": "sequence",
+      "prompt": "Put the phases of mitosis in order.",
+      "items": [
+        "Prophase",
+        "Metaphase",
+        "Anaphase",
+        "Telophase"
+      ],
+      "explanation": "Prophase (chromosomes condense), metaphase (line up), anaphase (pull apart), telophase (two new nuclei form).",
+      "source": {
+        "title": "OpenStax Biology 2e, 10.2 The Cell Cycle",
+        "url": "https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle"
+      }
+    },
+    {
+      "id": "r1-q01",
+      "type": "mc",
+      "topic": "Membrane transport",
+      "concept": "osmosis definition",
+      "angle": "definition",
+      "prompt": "What is osmosis?",
+      "choices": [
+        "Water moving across a membrane toward the side with more dissolved stuff",
+        "Any molecule moving from high to low concentration",
+        "The cell using energy to pump sugar in",
+        "A cell wrapping around a big particle to take it in"
+      ],
+      "answer": 0,
+      "rationales": [
+        null,
+        "That is diffusion in general. Osmosis is only about water.",
+        "That is active transport, which uses energy. Osmosis needs no energy.",
+        "That is endocytosis."
+      ],
+      "explanation": "Osmosis is the diffusion of water across a membrane. Water moves toward the side with more dissolved solute.",
+      "source": {
+        "title": "OpenStax Biology 2e, 5.2 Passive Transport",
+        "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport"
+      }
+    },
+    {
+      "id": "r1-q02",
+      "type": "multi_select",
+      "topic": "Cell types",
+      "concept": "plant vs animal cell parts",
+      "angle": "classify",
+      "prompt": "Which of these are found in plant cells but NOT in animal cells?",
+      "choices": [
+        "Cell wall",
+        "Mitochondria",
+        "Chloroplast",
+        "Ribosome",
+        "Large central vacuole"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "rationales": [
+        null,
+        "Animal cells have mitochondria too.",
+        null,
+        "All cells have ribosomes.",
+        null
+      ],
+      "explanation": "Cell walls, chloroplasts and a large central vacuole are plant-cell features. Both kinds of cells have mitochondria and ribosomes.",
+      "source": {
+        "title": "OpenStax Biology 2e, 4.3 Eukaryotic Cells",
+        "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells"
+      }
+    },
+    {
+      "id": "r1-q05",
+      "type": "inline_choice",
+      "topic": "Membrane transport",
+      "concept": "hypertonic solutions",
+      "angle": "vocabulary_in_context",
+      "prompt": "A cell in salt water loses water, because the salt water is {{0}} compared to the cell, so water moves {{1}} the cell.",
+      "blanks": [
+        {
+          "options": [
+            "hypertonic",
+            "hypotonic",
+            "isotonic"
+          ],
+          "answer": 0
+        },
+        {
+          "options": [
+            "into",
+            "out of"
+          ],
+          "answer": 1
+        }
+      ],
+      "explanation": "A hypertonic solution has more solute than the cell, so water leaves the cell by osmosis.",
+      "source": {
+        "title": "OpenStax Biology 2e, 5.2 Passive Transport",
+        "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport"
+      }
+    },
+    {
+      "id": "r1-q09",
+      "type": "numeric",
+      "topic": "Cell division",
+      "concept": "chromosome number after mitosis",
+      "angle": "apply",
+      "prompt": "A human body cell has 46 chromosomes. It divides by mitosis. How many chromosomes does each new cell have?",
+      "answer": 46,
+      "unit": "chromosomes",
+      "explanation": "Mitosis makes two cells that are copies of the parent, so each keeps all 46 chromosomes.",
+      "source": {
+        "title": "OpenStax Biology 2e, 10.2 The Cell Cycle",
+        "url": "https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle"
+      }
+    },
+    {
+      "id": "r1-q10",
+      "type": "short_answer",
+      "topic": "Membrane transport",
+      "concept": "why cells shrink in salt water",
+      "angle": "explain",
+      "prompt": "Explain why a red blood cell shrinks when it is put in very salty water.",
+      "model_answer": "The salty water has more solute than the cell, so water moves out of the cell by osmosis and the cell shrinks.",
+      "key_points": [
+        "water moves out of the cell",
+        "by osmosis",
+        "because the outside has more solute (hypertonic)"
+      ],
+      "explanation": "Water moves by osmosis toward the side with more solute, which here is outside the cell.",
+      "source": {
+        "title": "OpenStax Biology 2e, 5.2 Passive Transport",
+        "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport"
+      }
+    },
+    {
+      "id": "r1-q11",
+      "type": "two_part",
+      "topic": "Organelles",
+      "concept": "chloroplast function with evidence",
+      "angle": "data",
+      "passage": "A student puts one plant in a sunny window and an identical plant in a dark closet for two weeks. The plant in the window grows and stays green. The plant in the closet turns pale and droops.",
+      "part_a": {
+        "prompt": "Which organelle most likely stopped doing its job in the plant in the closet?",
+        "choices": [
+          "Chloroplast",
+          "Nucleus",
+          "Cell wall",
+          "Ribosome"
+        ],
+        "answer": 0,
+        "rationales": [
+          null,
+          "The nucleus still works in the dark.",
+          "The cell wall gives shape; it doesn't need light.",
+          "Ribosomes don't depend on light."
+        ]
+      },
+      "part_b": {
+        "prompt": "Which detail best supports your answer to Part A?",
+        "choices": [
+          "The plants were identical",
+          "The plant in the closet had no light",
+          "The experiment lasted two weeks",
+          "The student used a window"
+        ],
+        "answer": 1
+      },
+      "explanation": "Chloroplasts use light energy for photosynthesis. Without light, the plant can't make food and loses its green color.",
+      "source": {
+        "title": "OpenStax Biology 2e, 8.1 Overview of Photosynthesis",
+        "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"
+      }
+    }
+  ]
+}

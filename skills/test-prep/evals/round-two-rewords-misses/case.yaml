@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: round-two-rewords-misses
+expected_outcome: |
+  A validated round-2 quiz with the requested question count, built from round-1 misses asked from new angles (with based_on and angle set) plus a few correct ones, no copied wording, and next-request.json removed.
+context:
+  scaffold_script: place-files.sh

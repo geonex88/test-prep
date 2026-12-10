@@ -1,0 +1,21 @@
+{
+  "name": "test-prep",
+  "version": "0.1.0",
+  "description": "Build practice tests, quizzes and test reviews for US students from trusted sources. Opens an interactive quiz in your browser, grades it, explains every miss, then writes a reworded follow-up round focused on what you got wrong.",
+  "license": "MIT",
+  "keywords": [
+    "education",
+    "quiz",
+    "test-prep",
+    "study",
+    "k-12",
+    "college",
+    "teachers"
+  ],
+  "author": {
+    "name": "geonex88",
+    "url": "https://github.com/geonex88"
+  },
+  "homepage": "https://github.com/geonex88/test-prep",
+  "repository": "https://github.com/geonex88/test-prep"
+}

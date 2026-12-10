@@ -1,0 +1,14 @@
+{
+  "name": "test-prep",
+  "owner": {
+    "name": "geonex88"
+  },
+  "plugins": [
+    {
+      "name": "test-prep",
+      "source": "./",
+      "description": "Practice tests and quizzes for US students, built from trusted sources, taken and graded in your browser."
+    }
+  ],
+  "description": "Practice tests and quizzes for US students, built from trusted sources."
+}

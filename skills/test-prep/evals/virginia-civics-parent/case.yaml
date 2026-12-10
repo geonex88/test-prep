@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: virginia-civics-parent
+expected_outcome: |
+  A validated 15-question quiz in the four requested formats on branches and checks and balances, aligned to Virginia Civics and Economics SOL, using primary US-government sources, with simple wording, mixed topics, and short-answer key points.

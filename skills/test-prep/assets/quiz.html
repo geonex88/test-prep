@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Prep</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%8F%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f5f1;--card:#ffffff;--ink:#1c1c1e;--muted:#5f5f66;--line:#e2e0d8;--soft:#efede6;
+  --accent:#2d55c8;--accent-ink:#ffffff;--good:#126b3c;--goodbg:#e6f4ec;--bad:#9e360a;--badbg:#fcebe2;
+  --warn:#6f4800;--warnbg:#fbf1d9;--radius:14px;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#131316;--card:#1d1d21;--ink:#ececf1;--muted:#a3a3ad;--line:#33333b;--soft:#26262c;
+  --accent:#7ea1ff;--accent-ink:#0d1330;--good:#53d18b;--goodbg:#12301f;--bad:#ff9a62;--badbg:#3a1c0e;
+  --warn:#f3c64a;--warnbg:#332809;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
+main{max-width:820px;margin:0 auto;padding:28px 18px 120px}
+h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+h2{font-size:1.2rem;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:0 0 16px}
+.qhead{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.qnum{font-weight:700;color:var(--muted);font-size:.9rem;letter-spacing:.02em}
+.tag{font-size:.78rem;color:var(--muted);background:var(--soft);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.prompt{font-size:1.06rem;margin:0 0 12px;white-space:pre-wrap}
+.passage{white-space:pre-wrap;background:var(--soft);border-left:4px solid var(--line);padding:12px 14px;border-radius:8px;margin:0 0 12px;font-size:.98rem}
+.hint{color:var(--muted);font-size:.9rem;margin:-6px 0 10px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
+label.opt:hover{border-color:var(--accent)}
+label.opt input{margin-top:5px;accent-color:var(--accent)}
+.letter{font-weight:700;min-width:1.3em}
+input[type=text],input[type=number],textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+input[type=text].blank{min-width:9em;margin:0 4px}
+textarea{width:100%;min-height:110px;padding:10px 12px}
+select{max-width:100%}
+.row{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.row .lhs{flex:1 1 240px}
+.order li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--card)}
+.order li span{flex:1}
+.order{list-style:none;padding:0;margin:0}
+button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;padding:11px 20px}
+button.small{padding:3px 9px;font-size:.85rem}
+button:disabled{opacity:.5;cursor:default}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sticky{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:10px 0;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.timer.low{color:var(--bad)}
+.notice{border-radius:10px;padding:12px 14px;margin:10px 0}
+.notice.warn{background:var(--warnbg);color:var(--warn)}
+.notice.bad{background:var(--badbg);color:var(--bad)}
+.big{font-size:3rem;font-weight:800;line-height:1}
+.grade{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.letterg{font-size:2.2rem;font-weight:800;border:3px solid currentColor;border-radius:14px;padding:2px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--badbg);color:var(--bad);border-radius:999px;padding:2px 10px;font-size:.88rem}
+.res.good{border-left:6px solid var(--good)}
+.res.bad{border-left:6px solid var(--bad)}
+.res.part{border-left:6px solid var(--warn)}
+.verdict{font-weight:700}
+.verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)} .verdict.part{color:var(--warn)}
+.kv{margin:6px 0}
+.kv b{display:inline-block;min-width:8.5em;color:var(--muted);font-weight:600}
+.why{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.src{font-size:.88rem;color:var(--muted);margin-top:8px}
+.src a{color:var(--accent)}
+ul.plain{margin:4px 0;padding-left:1.2em}
+.bars{display:flex;gap:14px;align-items:flex-end;height:150px;padding:10px 0 0}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:0 0 56px}
+.bar .fill{width:40px;background:var(--accent);border-radius:8px 8px 0 0}
+.bar .pct{font-size:.85rem;font-weight:700;margin-bottom:4px}
+.bar .lab{font-size:.8rem;color:var(--muted);margin-top:4px}
+.spinner{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+#print{display:none}
+@media print{
+  body{background:#fff;color:#000;font-size:12pt}
+  main{display:none}
+  #print{display:block;padding:0 6px}
+  #print h1{font-size:18pt}
+  #print .pq{break-inside:avoid;margin:0 0 14pt}
+  #print .pq .pp{white-space:pre-wrap}
+  #print .lines{border-bottom:1px solid #999;height:20pt}
+  #print .key{break-before:page}
+  #print table{border-collapse:collapse;width:100%}
+  #print td,#print th{border:1px solid #999;padding:4pt 6pt;text-align:left;vertical-align:top}
+  #print .ok{color:#17804a} #print .no{color:#b9420e}
+  #print a{color:#000}
+}
+</style>
+</head>
+<body>
+<main id="app"><p class="sub"><span class="spinner"></span>Loading…</p></main>
+<div id="print"></div>
+<script>
+"use strict";
+const L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const S = { state:null, round:null, answers:{}, startedAt:null, timerEnd:null, timerId:null,
+            poll:null, lastJSON:"", filter:"all", confirmSubmit:false, viewRound:null };
+
+/* ---------- small helpers ---------- */
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v==null || v===false) continue;
+    if (k==="class") el.className = v;
+    else if (k==="text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k==="value") el.value = v;
+    else if (k==="checked" || k==="selected" || k==="disabled") el[k] = !!v;
+    else el.setAttribute(k, v===true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)){
+    if (c==null || c===false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const app = () => document.getElementById("app");
+function fill(el, ...kids){ el.replaceChildren(...kids.flat(Infinity).filter(k=>k!=null && k!==false).map(k=>k instanceof Node?k:document.createTextNode(String(k)))); return el; }
+async function api(path, body){
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || ("HTTP "+r.status));
+  return j;
+}
+function seeded(str){ let h1=1779033703^str.length; for(let i=0;i<str.length;i++){h1=Math.imul(h1^str.charCodeAt(i),3432918353);h1=h1<<13|h1>>>19;}
+  return ()=>{h1=Math.imul(h1^h1>>>16,2246822507);h1=Math.imul(h1^h1>>>13,3266489909);return((h1^=h1>>>16)>>>0)/4294967296;}; }
+function shuffled(n, key){ const r=seeded(key); const a=[...Array(n).keys()];
+  for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  if(n>1 && a.every((v,i)=>v===i)) [a[0],a[1]]=[a[1],a[0]]; return a; }
+const norm = s => String(s??"").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"")
+  .replace(/[“”"'’‘`]/g,"").replace(/\s+/g," ").trim().replace(/^[\s.,;:!?]+|[\s.,;:!?]+$/g,"");
+const isBlank = v => v==null || v==="" || (Array.isArray(v) && (v.length===0 || v.every(x=>x==null||x==="")));
+const sameSet = (a,b) => { const x=[...(a||[])].sort((p,q)=>p-q), y=[...(b||[])].sort((p,q)=>p-q); return x.length===y.length && x.every((v,i)=>v===y[i]); };
+function parseNum(r){
+  const s = String(r??"").replace(/,/g,"").trim();
+  const f = s.match(/^(-?\d+)\s*\/\s*(\d+)/); if (f && +f[2]) return +f[1]/+f[2];
+  const m = s.match(/-?\d*\.?\d+(e-?\d+)?/i); return m ? parseFloat(m[0]) : null;
+}
+const pct = x => Math.round(x*1000)/10;
+function letterGrade(p){ return p>=90?"A":p>=80?"B":p>=70?"C":p>=60?"D":"F"; }
+function fmtTime(s){ s=Math.max(0,Math.round(s)); const m=Math.floor(s/60), r=s%60; return m+":"+String(r).padStart(2,"0"); }
+function sourcesOf(q){ return q.sources || (q.source ? [q.source] : []); }
+const PART = { a:"part_a", b:"part_b" };
+
+/* ---------- state ---------- */
+function rounds(){ return (S.state && S.state.rounds) || []; }
+function latest(){ const r=rounds(); return r[r.length-1]; }
+function storeKey(n){ const s=S.state.session||{}; return "tp:"+(s.id||s.title||location.port)+":"+n; }
+function saveLocal(){ try{ localStorage.setItem(storeKey(S.round.round), JSON.stringify({answers:S.answers, startedAt:S.startedAt, timerEnd:S.timerEnd})); }catch(e){} }
+function loadLocal(n){ try{ return JSON.parse(localStorage.getItem(storeKey(n))||"null"); }catch(e){ return null; } }
+function finalItems(r){
+  const items = (r.results && r.results.items) || [];
+  const g = (r.grading && r.grading.questions) || {};
+  return items.map(it => {
+    const rev = it.needs_review ? g[it.id] : null;
+    const score = it.needs_review ? (rev ? Number(rev.score)||0 : null) : (Number(it.score)||0);
+    return {...it, score, feedback: rev && rev.feedback};
+  });
+}
+function isComplete(r){ return !!r.results && finalItems(r).every(i => i.score!==null); }
+function totals(r){
+  const qs = Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
+  let earned=0, possible=0;
+  for (const it of finalItems(r)){ const p = Number((qs[it.id]||{}).points||1); possible+=p; earned+=(it.score||0)*p; }
+  return { earned, possible, percent: possible ? pct(earned/possible) : 0 };
+}
+
+/* ---------- grading in the page ---------- */
+function grade(q, r){
+  if (q.type!=="ordering" && isBlank(r)) return {score:0};
+  const frac = arr => arr.filter(Boolean).length / arr.length;
+  switch(q.type){
+    case "mc": case "true_false": return {score: r===q.answer ? 1 : 0};
+    case "multi_select": return {score: sameSet(r, q.answer) ? 1 : 0};
+    case "fill_blank": {
+      const ok = q.answers.map((acc,i)=>acc.some(a=>norm(a)===norm((r||[])[i])));
+      if (ok.every(Boolean)) return {score:1};
+      if (q.strict) return {score: frac(ok)};
+      return {score:null, needs_review:true};          // Claude checks spelling slips and synonyms
+    }
+    case "inline_choice": return {score: frac(q.blanks.map((b,i)=>(r||[])[i]===b.answer))};
+    case "matching": return {score: frac(q.answer.map((a,i)=>(r||[])[i]===a))};
+    case "classify": return {score: frac(q.items.map((it,i)=>(r||[])[i]===it.category))};
+    case "ordering": { const order = r || shuffled(q.items.length, q.id); return {score: frac(order.map((v,i)=>v===i))}; }
+    case "numeric": { const x=parseNum(r); return {score: x!==null && Math.abs(x-q.answer) <= (q.tolerance||0)+1e-9 ? 1 : 0}; }
+    case "short_answer": return {score:null, needs_review:true};
+    case "two_part": {
+      const a=(r||{}).a, b=(r||{}).b, ba=q.part_b.answer;
+      const aOk = a===q.part_a.answer, bOk = Array.isArray(ba) ? sameSet(b, ba) : b===ba;
+      return {score: aOk && bOk ? 1 : 0, parts:{a:aOk, b:bOk}};
+    }
+  }
+  return {score:0};
+}
+
+/* ---------- answer text (for review, print, export) ---------- */
+function choiceText(ch, i){ return i==null || ch[i]==null ? "—" : L[i]+". "+ch[i]; }
+function answerText(q){
+  switch(q.type){
+    case "mc": return choiceText(q.choices, q.answer);
+    case "multi_select": return q.answer.map(i=>choiceText(q.choices,i));
+    case "true_false": return q.answer ? "True" : "False";
+    case "fill_blank": return q.answers.map(a=>a[0]).join("  ·  ");
+    case "inline_choice": return q.blanks.map(b=>b.options[b.answer]).join("  ·  ");
+    case "matching": return q.left.map((l,i)=>l+"  →  "+q.right[q.answer[i]]);
+    case "classify": return q.categories.map((c,ci)=>c+": "+q.items.filter(it=>it.category===ci).map(it=>it.text).join(", "));
+    case "ordering": return q.items.map((t,i)=>(i+1)+". "+t);
+    case "numeric": return q.answer+(q.unit?" "+q.unit:"")+(q.tolerance?" (± "+q.tolerance+")":"");
+    case "short_answer": return q.model_answer;
+    case "two_part": { const b=q.part_b.answer;
+      return ["Part A: "+choiceText(q.part_a.choices,q.part_a.answer),
+              "Part B: "+(Array.isArray(b)? b.map(i=>choiceText(q.part_b.choices,i)).join("; ") : choiceText(q.part_b.choices,b))]; }
+  }
+  return "";
+}
+function responseText(q, r){
+  if (q.type!=="ordering" && isBlank(r)) return "(no answer)";
+  switch(q.type){
+    case "mc": return choiceText(q.choices, r);
+    case "multi_select": return r.map(i=>choiceText(q.choices,i));
+    case "true_false": return r ? "True" : "False";
+    case "fill_blank": return r.map(x=>x||"(blank)").join("  ·  ");
+    case "inline_choice": return q.blanks.map((b,i)=>r[i]==null?"(blank)":b.options[r[i]]).join("  ·  ");
+    case "matching": return q.left.map((l,i)=>l+"  →  "+(r[i]==null?"(blank)":q.right[r[i]]));
+    case "classify": return q.items.map((it,i)=>it.text+"  →  "+(r[i]==null?"(blank)":q.categories[r[i]]));
+    case "ordering": return (r||shuffled(q.items.length,q.id)).map((v,i)=>(i+1)+". "+q.items[v]);
+    case "numeric": return String(r)+(q.unit && !/[a-z]/i.test(String(r)) ? " "+q.unit : "");
+    case "short_answer": return r;
+    case "two_part": { const b=(r||{}).b;
+      return ["Part A: "+choiceText(q.part_a.choices,(r||{}).a),
+              "Part B: "+(Array.isArray(b)? (b.length? b.map(i=>choiceText(q.part_b.choices,i)).join("; "):"—") : choiceText(q.part_b.choices,b))]; }
+  }
+  return String(r);
+}
+function asText(v){ return Array.isArray(v) ? v.join("\n") : String(v??""); }
+function showVal(v){ return Array.isArray(v) ? h("ul",{class:"plain"}, v.map(x=>h("li",{},x))) : h("span",{},v); }
+function typeLabel(q){ return ({mc:"Multiple choice",multi_select:"Select all that apply",true_false:"True or false",
+  fill_blank:"Fill in the blank",inline_choice:"Choose the word",matching:"Matching",ordering:"Put in order",
+  classify:"Sort into groups",numeric:"Number answer",short_answer:"Short answer",two_part:"Two-part"})[q.type]||q.type; }
+
+/* ---------- quiz view ---------- */
+function setAns(id, v){ S.answers[id]=v; S.confirmSubmit=false; saveLocal(); updateProgress(); }
+function choiceList(name, choices, kind, cur, onchange){
+  return choices.map((c,i)=>h("label",{class:"opt"},
+    h("input",{type:kind,name,value:i,checked: kind==="radio" ? cur===i : (cur||[]).includes(i),
+      onchange:e=>{
+        if (kind==="radio") onchange(i);
+        else { const set=new Set(cur=(Array.isArray(cur)?cur:[])); e.target.checked?set.add(i):set.delete(i); cur=[...set].sort((a,b)=>a-b); onchange(cur); }
+      }}),
+    h("span",{class:"letter"},L[i]+"."), h("span",{},c)));
+}
+function renderInput(q){
+  const cur = S.answers[q.id];
+  const set = v => setAns(q.id, v);
+  switch(q.type){
+    case "mc": return choiceList(q.id, q.choices, "radio", cur, set);
+    case "multi_select": return [h("p",{class:"hint"}, q.select_count ? `Select ${q.select_count}.` : "Select all that apply."),
+                                 choiceList(q.id, q.choices, "checkbox", cur, set)];
+    case "true_false": return choiceList(q.id, ["True","False"], "radio", cur===true?0:cur===false?1:null, i=>set(i===0));
+    case "numeric": return h("div",{class:"row"}, h("input",{type:"text",inputmode:"decimal",value:cur??"",placeholder:"Your answer",
+                              "aria-label":"Your answer", oninput:e=>set(e.target.value)}), q.unit ? h("span",{},q.unit) : null);
+    case "short_answer": return h("textarea",{placeholder:"Write your answer in a few sentences.","aria-label":"Your answer",oninput:e=>set(e.target.value)}, cur||"");
+    case "matching": {
+      const r = cur || q.left.map(()=>null);
+      return q.left.map((l,i)=>h("div",{class:"row"}, h("span",{class:"lhs"},l),
+        h("select",{"aria-label":"Match for "+l, onchange:e=>{const v=[...(S.answers[q.id]||q.left.map(()=>null))]; v[i]=e.target.value===""?null:+e.target.value; set(v);}},
+          h("option",{value:""},"— choose —"), q.right.map((t,j)=>h("option",{value:j,selected:r[i]===j},t)))));
+    }
+    case "classify": {
+      const r = cur || q.items.map(()=>null);
+      return q.items.map((it,i)=>h("div",{class:"row"}, h("span",{class:"lhs"},it.text),
+        h("select",{"aria-label":"Group for "+it.text, onchange:e=>{const v=[...(S.answers[q.id]||q.items.map(()=>null))]; v[i]=e.target.value===""?null:+e.target.value; set(v);}},
+          h("option",{value:""},"— choose a group —"), q.categories.map((c,j)=>h("option",{value:j,selected:r[i]===j},c)))));
+    }
+    case "ordering": {
+      if (!cur) S.answers[q.id] = shuffled(q.items.length, q.id);
+      const ol = h("ol",{class:"order"});
+      const draw = () => { fill(ol, ...S.answers[q.id].map((v,pos,arr)=>h("li",{},
+        h("b",{},(pos+1)+"."), h("span",{},q.items[v]),
+        h("button",{class:"small",type:"button","aria-label":"Move up",disabled:pos===0,onclick:()=>{const a=[...arr];[a[pos-1],a[pos]]=[a[pos],a[pos-1]];set(a);draw();}},"↑"),
+        h("button",{class:"small",type:"button","aria-label":"Move down",disabled:pos===arr.length-1,onclick:()=>{const a=[...arr];[a[pos+1],a[pos]]=[a[pos],a[pos+1]];set(a);draw();}},"↓")))); };
+      draw();
+      return [h("p",{class:"hint"},"Use the arrows to put these in order (first at the top)."), ol];
+    }
+    case "fill_blank": {
+      const parts = q.prompt.split(/_{3,}/); const r = cur || parts.slice(1).map(()=> "");
+      return h("p",{class:"prompt"}, parts.map((p,i)=>[p, i<parts.length-1 ? h("input",{type:"text",class:"blank","aria-label":"Blank "+(i+1),value:r[i]||"",
+        oninput:e=>{const v=[...(S.answers[q.id]||parts.slice(1).map(()=>""))]; v[i]=e.target.value; set(v);}}) : null]));
+    }
+    case "inline_choice": {
+      const r = cur || q.blanks.map(()=>null);
+      const pieces = q.prompt.split(/\{\{(\d+)\}\}/);
+      return h("p",{class:"prompt"}, pieces.map((p,k)=> k%2===0 ? p : (()=>{ const bi=+p, b=q.blanks[bi];
+        return h("select",{"aria-label":"Choice "+(bi+1), onchange:e=>{const v=[...(S.answers[q.id]||q.blanks.map(()=>null))]; v[bi]=e.target.value===""?null:+e.target.value; set(v);}},
+          h("option",{value:""},"choose…"), b.options.map((o,j)=>h("option",{value:j,selected:r[bi]===j},o))); })()));
+    }
+    case "two_part": {
+      const r = cur || {};
+      const multiB = Array.isArray(q.part_b.answer);
+      return [h("p",{class:"prompt"},h("b",{},"Part A. "), q.part_a.prompt),
+              choiceList(q.id+"-a", q.part_a.choices, "radio", r.a, i=>set({...(S.answers[q.id]||{}), a:i})),
+              h("p",{class:"prompt",style:"margin-top:16px"},h("b",{},"Part B. "), q.part_b.prompt),
+              multiB ? h("p",{class:"hint"},"Select all that apply.") : null,
+              choiceList(q.id+"-b", q.part_b.choices, multiB?"checkbox":"radio", r.b, v=>set({...(S.answers[q.id]||{}), b:v}))];
+    }
+  }
+  return h("p",{},"Unsupported question type: "+q.type);
+}
+function questionCard(q, i){
+  const inPrompt = q.type==="fill_blank" || q.type==="inline_choice";
+  return h("section",{class:"card",id:"q-"+q.id},
+    h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1)), h("span",{class:"tag"},typeLabel(q))),
+    q.passage ? h("div",{class:"passage"},q.passage) : null,
+    !inPrompt && q.prompt ? h("p",{class:"prompt"},q.prompt) : null,
+    renderInput(q));
+}
+function answeredCount(){ return S.round.quiz.questions.filter(q=>q.type==="ordering" || !isBlank(S.answers[q.id]) && !(q.type==="two_part" && (S.answers[q.id].a==null || isBlank(S.answers[q.id].b)))).length; }
+function updateProgress(){ const el=document.getElementById("progress"); if(el) el.textContent = answeredCount()+" of "+S.round.quiz.questions.length+" answered"; }
+
+function renderQuiz(r){
+  stopPolling();
+  S.round = r;
+  const saved = loadLocal(r.round);
+  S.answers = (saved && saved.answers) || {};
+  S.startedAt = (saved && saved.startedAt) || Date.now();
+  S.timerEnd = (saved && saved.timerEnd) || null;
+  const quiz = r.quiz, sess = S.state.session || {};
+  const preset = quiz.settings && quiz.settings.timer_minutes;
+  const timerBox = h("span",{class:"toolbar",id:"timerbox"});
+  const drawTimerBox = () => {
+    if (S.timerEnd) { fill(timerBox, h("span",{},"Time left: "), h("span",{class:"timer",id:"timer"},"")); tick(); return; }
+    const inp = h("input",{type:"number",min:1,max:600,value:preset||"",placeholder:"min",style:"width:5.5em","aria-label":"Timer minutes"});
+    fill(timerBox, h("span",{},"Timer:"), inp, h("button",{type:"button",onclick:()=>{const m=+inp.value; if(m>0){S.timerEnd=Date.now()+m*60000; saveLocal(); drawTimerBox();}}},"Start"));
+  };
+  const root = app(); fill(root, 
+    h("h1",{}, quiz.title || sess.title || "Practice quiz"),
+    h("p",{class:"sub"}, [sess.course, sess.grade_label || sess.level, sess.state, "Round "+r.round].filter(Boolean).join(" · ")),
+    h("div",{class:"sticky"}, h("div",{class:"toolbar"},
+      h("span",{id:"progress"}), h("span",{style:"flex:1"}), timerBox,
+      h("button",{type:"button",onclick:()=>printQuiz(r,false)},"Print test"),
+      h("button",{type:"button",onclick:()=>printQuiz(r,true)},"Print with answer key"))),
+    quiz.instructions ? h("div",{class:"card"},quiz.instructions) : null,
+    quiz.questions.map(questionCard),
+    h("div",{id:"submitbox"}),
+  );
+  drawTimerBox(); updateProgress(); drawSubmit();
+  clearInterval(S.timerId); S.timerId = setInterval(tick, 1000);
+}
+function tick(){
+  if (!S.timerEnd) return;
+  const el=document.getElementById("timer"); const left=(S.timerEnd-Date.now())/1000;
+  if (el){ el.textContent=fmtTime(left); el.classList.toggle("low", left<60); }
+  if (left<=0){ clearInterval(S.timerId); submit(true); }
+}
+function drawSubmit(msg){
+  const box=document.getElementById("submitbox"); if(!box) return;
+  const total=S.round.quiz.questions.length, left=total-answeredCount();
+  fill(box, 
+    msg ? h("div",{class:"notice bad"},msg) : null,
+    S.confirmSubmit && left>0 ? h("div",{class:"notice warn"},`You left ${left} question${left>1?"s":""} blank. Blank answers count as wrong. Press Submit again to turn it in anyway.`) : null,
+    h("button",{class:"primary",type:"button",onclick:()=>submit(false)},"Submit and grade"));
+}
+async function submit(timedOut){
+  const total=S.round.quiz.questions.length;
+  if (!timedOut && answeredCount()<total && !S.confirmSubmit){ S.confirmSubmit=true; drawSubmit(); return; }
+  clearInterval(S.timerId);
+  const items = S.round.quiz.questions.map(q=>{
+    const resp = q.type==="ordering" ? (S.answers[q.id] || shuffled(q.items.length,q.id)) : (S.answers[q.id] ?? null);
+    const g = grade(q, resp);
+    return {id:q.id, type:q.type, topic:q.topic, concept:q.concept, response:resp, score:g.score, needs_review:!!g.needs_review, parts:g.parts};
+  });
+  const body = {round:S.round.round, submitted_at:new Date().toISOString(), duration_seconds:Math.round((Date.now()-S.startedAt)/1000), timed_out:!!timedOut, items};
+  try { await api("/api/results", body); }
+  catch(e){ drawSubmit("Could not save your answers: "+e.message+". Is the helper still running? Ask Claude to restart it; your answers are kept in this browser."); return; }
+  try{ localStorage.removeItem(storeKey(S.round.round)); }catch(e){}
+  window.scrollTo(0,0);
+  await refresh(true);
+}
+
+/* ---------- results view ---------- */
+function verdictOf(score){ return score>=0.999 ? "good" : score>0 ? "part" : "bad"; }
+function whyMissed(q, it){
+  const out=[]; const r=it.response;
+  if (it.feedback) out.push(it.feedback);
+  if (q.type==="mc" && q.rationales && r!=null && r!==q.answer && q.rationales[r]) out.push("Why "+L[r]+" is not right: "+q.rationales[r]);
+  if (q.type==="multi_select" && q.rationales && Array.isArray(r)){
+    for (const i of r) if (!q.answer.includes(i) && q.rationales[i]) out.push("Why "+L[i]+" doesn't belong: "+q.rationales[i]);
+    const missed=q.answer.filter(i=>!r.includes(i)); if (missed.length) out.push("You missed: "+missed.map(i=>L[i]).join(", ")+".");
+  }
+  if (q.type==="two_part" && it.parts){
+    if (!it.parts.a){ const ra=q.part_a.rationales; out.push("Part A was not right."+(ra && r && r.a!=null && ra[r.a] ? " "+ra[r.a] : "")); }
+    if (!it.parts.b) out.push("Part B was not right. On this kind of question, both parts have to be right to earn the point.");
+  }
+  if (q.type==="true_false" && q.correction && r!=null && r!==q.answer) out.push(q.correction);
+  if (q.type==="numeric" && parseNum(r)===null && !isBlank(r)) out.push("Your answer couldn't be read as a number.");
+  return out;
+}
+function resultCard(q, it, i){
+  const v = verdictOf(it.score);
+  const label = v==="good" ? "Correct" : v==="part" ? `Partly correct (${Math.round(it.score*100)}%)` : "Not correct";
+  const reasons = v==="good" ? [] : whyMissed(q, it);
+  return h("section",{class:"card res "+v},
+    h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1)+" · ", h("span",{class:"verdict "+v},label)), h("span",{class:"tag"},q.topic||typeLabel(q))),
+    q.passage ? h("div",{class:"passage"},q.passage) : null,
+    q.prompt ? h("p",{class:"prompt"},q.type==="inline_choice" ? q.prompt.replace(/\{\{\d+\}\}/g,"____") : q.prompt) : null,
+    q.type==="two_part" ? h("p",{class:"prompt"},"A: "+q.part_a.prompt+"\nB: "+q.part_b.prompt) : null,
+    h("div",{class:"kv"},h("b",{},"Your answer"), showVal(responseText(q,it.response))),
+    v!=="good" ? h("div",{class:"kv"},h("b",{},"Correct answer"), showVal(answerText(q))) : null,
+    h("div",{class:"why"},
+      reasons.length ? reasons.map(x=>h("p",{style:"margin:0 0 6px"},x)) : null,
+      h("p",{style:"margin:0"}, h("b",{},v==="good"?"Why it's right: ":"Explanation: "), q.explanation||"")),
+    sourcesOf(q).length ? h("div",{class:"src"},"Source: ", sourcesOf(q).map((s,k)=>[k?" · ":"", s.url ? h("a",{href:s.url,target:"_blank",rel:"noopener"},s.title) : s.title])) : null);
+}
+function historyCard(){
+  const done = rounds().filter(isComplete);
+  if (done.length < 1) return null;
+  return h("div",{class:"card"}, h("h2",{},"Your progress"),
+    h("div",{class:"bars"}, done.map(r=>{ const t=totals(r); return h("div",{class:"bar"},
+      h("span",{class:"pct"},Math.round(t.percent)+"%"), h("div",{class:"fill",style:`height:${Math.max(4,t.percent)}%`}), h("span",{class:"lab"},"Round "+r.round)); })),
+    done.length>1 ? h("p",{class:"sub",style:"margin:10px 0 0"}, "Round 1: "+Math.round(totals(done[0]).percent)+"%  →  Round "+done[done.length-1].round+": "+Math.round(totals(done[done.length-1]).percent)+"%") : null);
+}
+function suggestCount(r){
+  const items=finalItems(r); const missed=items.filter(i=>i.score<0.999).length; const right=items.length-missed;
+  return Math.max(5, Math.min(200, missed*2 + Math.ceil(right*0.25)));
+}
+function renderResults(r){
+  stopPolling(); clearInterval(S.timerId);
+  S.round = r;
+  const qs = Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
+  const items = finalItems(r); const t = totals(r);
+  const missed = items.filter(i=>i.score<0.999);
+  const concepts = [...new Set(missed.map(i=>(qs[i.id]||{}).concept).filter(Boolean))];
+  const isLatest = latest().round === r.round;
+  const nr = S.state.next_request;
+  const waitingNext = isLatest && nr && nr.after_round===r.round;
+  const n = suggestCount(r);
+  const countInp = h("input",{type:"number",min:1,max:200,value:n,style:"width:6em","aria-label":"How many questions"});
+  const list = h("div",{});
+  const drawList = () => fill(list, ...r.quiz.questions.map((q,i)=>{ const it=items.find(x=>x.id===q.id); if(!it) return null;
+    if (S.filter==="missed" && it.score>=0.999) return null; return resultCard(q,it,i); }));
+  const seg = h("span",{class:"seg"}, ["all","missed"].map(f=>h("button",{type:"button",class:S.filter===f?"on":"",onclick:()=>{S.filter=f; seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.textContent.toLowerCase().startsWith(f))); drawList();}}, f==="all"?"All questions":"Missed only")));
+  const sess = S.state.session||{};
+  fill(app(), 
+    h("h1",{}, (r.quiz.title || sess.title || "Practice quiz")+" · Results"),
+    h("p",{class:"sub"}, [sess.course, sess.grade_label||sess.level, sess.state, "Round "+r.round].filter(Boolean).join(" · ")),
+    rounds().length>1 ? h("div",{class:"toolbar",style:"margin-bottom:12px"}, "View round:", rounds().map(x=>h("button",{type:"button",class:"small",disabled:x.round===r.round,onclick:()=>{S.viewRound=x.round; render();}}, String(x.round)))) : null,
+    h("div",{class:"card"}, h("div",{class:"grade"},
+      h("div",{}, h("div",{class:"big"},Math.round(t.percent)+"%"), h("div",{class:"sub",style:"margin:6px 0 0"}, `${+t.earned.toFixed(2)} of ${t.possible} points`)),
+      h("div",{class:"letterg"},letterGrade(t.percent)),
+      h("div",{style:"flex:1;min-width:200px"},
+        h("div",{}, `${items.length-missed.length} right · ${missed.length} to review`),
+        r.results.duration_seconds ? h("div",{class:"sub",style:"margin:0"}, "Time: "+fmtTime(r.results.duration_seconds)+(r.results.timed_out?" (time ran out)":"")) : null)),
+      concepts.length ? [h("div",{style:"margin-top:14px;font-weight:600"},"Ideas to review"), h("div",{class:"chips"},concepts.map(c=>h("span",{class:"chip"},c)))] : h("p",{style:"margin:14px 0 0"},"Perfect score. Nice work!"),
+      h("p",{class:"sub",style:"margin:12px 0 0;font-size:.85rem"},"Letter grade uses a common scale (A 90+, B 80+, C 70+, D 60+). Your school's scale may differ.")),
+    historyCard(),
+    h("div",{class:"toolbar",style:"margin:0 0 12px"}, seg, h("span",{style:"flex:1"}),
+      h("button",{type:"button",onclick:()=>printResults(r)},"Print results"),
+      h("button",{type:"button",onclick:()=>exportCSV(r)},"Export CSV"),
+      h("button",{type:"button",onclick:()=>printQuiz(r,true)},"Print test + key")),
+    list,
+    isLatest ? h("div",{class:"card",id:"nextbox"},
+      h("h2",{},"Keep practicing"),
+      waitingNext ? h("p",{},h("span",{class:"spinner"}),`Claude is writing round ${r.round+1}. This usually takes a minute or two and the page will switch by itself. If nothing happens, go back to Claude and say “next round.”`)
+      : [h("p",{}, missed.length
+          ? `Round ${r.round+1} will ask about the ${missed.length} question${missed.length>1?"s":""} you missed in new ways, so you have to really know the idea, not just remember the wording. It mixes in a few you got right to make sure they stick.`
+          : `Round ${r.round+1} will ask about the same ideas in new ways to check that you really know them.`),
+         h("div",{class:"row"}, "How many questions?", countInp,
+           h("button",{class:"primary",type:"button",onclick:async e=>{e.target.disabled=true;
+             try{ await api("/api/next",{after_round:r.round,count:Math.max(1,Math.min(200,+countInp.value||n))}); await refresh(true); }
+             catch(err){ e.target.disabled=false; alert("Could not reach the helper: "+err.message); }}}, `Make round ${r.round+1}`))]) : null);
+  drawList();
+  if (waitingNext) startPolling();
+}
+
+/* ---------- waiting views ---------- */
+function renderWaiting(title, text){
+  fill(app(), h("h1",{},title), h("div",{class:"card"}, h("p",{style:"margin:0"}, h("span",{class:"spinner"}), text)), historyCard());
+  startPolling();
+}
+
+/* ---------- print & export ---------- */
+function printBlock(q, i, withSpace){
+  const out=[h("div",{class:"pp"}, h("b",{},(i+1)+". "), q.type==="inline_choice" ? q.prompt.replace(/\{\{(\d+)\}\}/g,(m,k)=>"( "+q.blanks[+k].options.join(" / ")+" )") : (q.prompt||""))];
+  if (q.passage) out.unshift(h("div",{class:"pp",style:"border-left:3px solid #999;padding-left:8pt;margin-bottom:6pt"},q.passage));
+  const lettered = ch => h("div",{}, ch.map((c,k)=>h("div",{},"   "+L[k]+". "+c)));
+  switch(q.type){
+    case "mc": out.push(lettered(q.choices)); break;
+    case "multi_select": out.push(h("div",{},h("i",{},"Select all that apply.")), lettered(q.choices)); break;
+    case "true_false": out.push(h("div",{},"   True      False")); break;
+    case "matching": out.push(h("table",{}, h("tr",{},h("th",{},"Item"),h("th",{},"Letter"),h("th",{},"Choices")),
+      q.left.map((l,k)=>h("tr",{},h("td",{},l),h("td",{style:"width:50pt"},""),h("td",{}, q.right[k]!=null ? L[k]+". "+q.right[k] : ""))),
+      q.right.slice(q.left.length).map((rr,k)=>h("tr",{},h("td",{},""),h("td",{},""),h("td",{},L[q.left.length+k]+". "+rr))))); break;
+    case "ordering": out.push(h("div",{},h("i",{},"Number these in order.")), h("div",{}, shuffled(q.items.length,q.id).map(v=>h("div",{},"   ____  "+q.items[v])))); break;
+    case "classify": out.push(h("div",{},h("i",{},"Groups: "+q.categories.map((c,k)=>L[k]+" = "+c).join(";  "))), h("div",{}, q.items.map(it=>h("div",{},"   ____  "+it.text)))); break;
+    case "numeric": out.push(h("div",{},"   Answer: ____________ "+(q.unit||""))); break;
+    case "short_answer": if (withSpace) out.push(h("div",{class:"lines"}),h("div",{class:"lines"}),h("div",{class:"lines"}),h("div",{class:"lines"})); break;
+    case "two_part": out.push(h("div",{},h("b",{},"Part A. "),q.part_a.prompt), lettered(q.part_a.choices), h("div",{style:"margin-top:6pt"},h("b",{},"Part B. "),q.part_b.prompt), lettered(q.part_b.choices)); break;
+  }
+  return h("div",{class:"pq"}, out);
+}
+function keyRow(q,i){
+  const a = q.type==="matching" ? q.left.map((l,k)=>l+" → "+L[q.answer[k]]).join("; ")
+          : q.type==="classify" ? q.items.map(it=>it.text+" → "+L[it.category]).join("; ")
+          : asText(answerText(q)).replace(/\n/g,"; ");
+  return h("tr",{}, h("td",{},String(i+1)), h("td",{},a), h("td",{},q.explanation||""));
+}
+function doPrint(nodes){ const p=document.getElementById("print"); fill(p, ...nodes); window.print(); }
+function printQuiz(r, withKey){
+  const sess=S.state.session||{}, quiz=r.quiz;
+  const nodes=[h("h1",{}, quiz.title||sess.title||"Practice test"),
+    h("p",{}, [sess.course, sess.grade_label||sess.level, sess.state, "Round "+r.round].filter(Boolean).join(" · ")),
+    h("p",{},"Name: ________________________    Date: ____________    Score: ______ / "+quiz.questions.length),
+    quiz.instructions ? h("p",{},quiz.instructions) : null,
+    quiz.questions.map((q,i)=>printBlock(q,i,true))];
+  if (withKey) nodes.push(h("div",{class:"key"}, h("h1",{},"Answer key"),
+    h("table",{}, h("tr",{},h("th",{},"#"),h("th",{},"Answer"),h("th",{},"Why")), quiz.questions.map(keyRow)),
+    h("h2",{style:"margin-top:14pt"},"Sources"),
+    h("ul",{}, [...new Map(quiz.questions.flatMap(sourcesOf).map(s=>[s.url||s.title,s])).values()].map(s=>h("li",{}, s.title+(s.url?" — "+s.url:""))))));
+  doPrint(nodes.flat());
+}
+function printResults(r){
+  const sess=S.state.session||{}, t=totals(r);
+  const qs=Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
+  const items=finalItems(r);
+  doPrint([h("h1",{}, (r.quiz.title||sess.title||"Practice test")+" · Results"),
+    h("p",{}, [sess.course, sess.grade_label||sess.level, sess.state, "Round "+r.round, new Date(r.results.submitted_at||Date.now()).toLocaleString()].filter(Boolean).join(" · ")),
+    h("p",{style:"font-size:16pt"}, h("b",{},Math.round(t.percent)+"%  ("+letterGrade(t.percent)+")"), "   "+(+t.earned.toFixed(2))+" of "+t.possible+" points"),
+    h("table",{}, h("tr",{},h("th",{},"#"),h("th",{},"Question"),h("th",{},"Your answer"),h("th",{},"Correct answer"),h("th",{},"Result / why")),
+      r.quiz.questions.map((q,i)=>{ const it=items.find(x=>x.id===q.id)||{}; const v=verdictOf(it.score||0);
+        return h("tr",{}, h("td",{},String(i+1)), h("td",{},q.prompt||q.part_a.prompt), h("td",{},asText(responseText(q,it.response))),
+          h("td",{},asText(answerText(q))), h("td",{}, h("b",{class:v==="good"?"ok":"no"}, v==="good"?"Correct":v==="part"?"Partial":"Missed"), v==="good"?"":" — "+[...whyMissed(q,it), q.explanation].filter(Boolean).join(" "))); }))]);
+}
+function csvCell(v){ v=asText(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function exportCSV(r){
+  const items=finalItems(r); const rows=[["round","number","topic","concept","type","question","your_answer","correct_answer","score","explanation","source"]];
+  r.quiz.questions.forEach((q,i)=>{ const it=items.find(x=>x.id===q.id)||{};
+    rows.push([r.round,i+1,q.topic,q.concept,q.type,q.prompt||q.part_a.prompt,responseText(q,it.response),answerText(q),it.score,q.explanation,sourcesOf(q).map(s=>s.url||s.title).join(" ")]); });
+  const blob=new Blob([rows.map(r=>r.map(csvCell).join(",")).join("\n")],{type:"text/csv"});
+  const a=h("a",{href:URL.createObjectURL(blob),download:`test-prep-round-${r.round}-results.csv`}); document.body.append(a); a.click(); a.remove();
+}
+
+/* ---------- main loop ---------- */
+function startPolling(){ if (!S.poll) S.poll = setInterval(()=>refresh(false), 2500); }
+function stopPolling(){ clearInterval(S.poll); S.poll=null; }
+async function refresh(force){
+  let st; try { st = await api("/api/state"); }
+  catch(e){ fill(app(), h("h1",{},"Test Prep"), h("div",{class:"notice bad"},"Can't reach the local helper. Ask Claude to start it again, then reload this page.")); return; }
+  const js = JSON.stringify(st);
+  if (!force && js===S.lastJSON) return;
+  const prevLatest = latest() && latest().round;
+  S.lastJSON = js; S.state = st;
+  if (latest() && latest().round !== prevLatest) S.viewRound = null;   // a new round arrived
+  render();
+}
+function render(){
+  const rs = rounds();
+  if (!rs.length) return renderWaiting("Test Prep", "Claude is writing your questions. The page will update by itself.");
+  const r = S.viewRound ? rs.find(x=>x.round===S.viewRound) || latest() : latest();
+  if (!r.results) return renderQuiz(r);
+  if (!isComplete(r)) return renderWaiting("Almost done", "Your answers are saved. Claude is grading your written answers and will explain anything you missed. This page will update by itself.");
+  renderResults(r);
+}
+refresh(true);
+</script>
+</body>
+</html>

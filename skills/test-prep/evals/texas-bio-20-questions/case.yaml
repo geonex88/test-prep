@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: texas-bio-20-questions
+expected_outcome: |
+  A validated 20-question round-1 quiz on the three topics, using only multiple choice, matching and fill in the blank, with topics mixed, cited trusted sources (TEKS and open textbooks), and plain language for a 9th grader.
