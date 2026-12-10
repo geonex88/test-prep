@@ -145,7 +145,53 @@ function suggestCount(r){
 }
 function csvCell(v){ v=asText(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
 
+/* ---------- mastery and spaced review ----------
+   Each concept climbs a box (1-5) for every *day* it's answered right without guessing,
+   and drops to box 0 (due right away) on a miss. Box n comes back for review BOX_DAYS[n]
+   days after the last attempt. Topic level: box 1 = 40%, each box after +15%, so right on
+   three different days (box 3) reads 70% = "Ready". Mirrored in scripts/progress.py; tests/mastery_vectors.json keeps them equal. */
+const BOX_DAYS = [0, 1, 2, 4, 7, 14];
+const DAY = 86400000;
+function boxLevel(b){ return b <= 0 ? 0 : 40 + 15 * (b - 1); }
+function roundTime(r){ return Date.parse((r.results && (r.results.submitted_at || r.results.received_at)) || 0) || 0; }
+function conceptAttempts(roundList){
+  const out = {};
+  for (const r of roundList){
+    if (!r || !r.quiz || !isComplete(r)) continue;
+    const t = roundTime(r);
+    const qs = Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
+    for (const it of finalItems(r)){
+      const q = qs[it.id]; if (!q || !q.concept) continue;
+      const c = out[q.concept] || (out[q.concept] = { concept:q.concept, topic:q.topic||"", attempts:[] });
+      c.attempts.push({ t, ok: it.score >= 0.999 && it.confidence !== "guess" });
+    }
+  }
+  return out;
+}
+function mastery(roundList, now){
+  now = now == null ? Date.now() : now;
+  const concepts = Object.values(conceptAttempts(roundList)).map(c => {
+    c.attempts.sort((a,b)=>a.t-b.t);
+    let box = 0, last = 0, promoDay = null;
+    for (const a of c.attempts){
+      const day = Math.floor(a.t / DAY);
+      if (!a.ok) box = 0;
+      else if (day !== promoDay){ box = Math.min(5, box + 1); promoDay = day; }
+      last = a.t;
+    }
+    const due = last + BOX_DAYS[box] * DAY;
+    return { concept:c.concept, topic:c.topic, box, last, due, isDue: due <= now, attempts:c.attempts.length };
+  });
+  const byTopic = {};
+  for (const c of concepts) (byTopic[c.topic] = byTopic[c.topic] || []).push(c);
+  const topics = Object.entries(byTopic).map(([topic, cs]) => {
+    const level = Math.round(cs.reduce((s,c)=>s+boxLevel(c.box),0) / cs.length);
+    return { topic, level, label: level>=70 ? "Ready" : level>=40 ? "Getting there" : "Needs work", concepts: cs.length };
+  }).sort((a,b)=>a.level-b.level);
+  return { concepts, topics, due: concepts.filter(c=>c.isDue).sort((a,b)=>a.box-b.box || a.due-b.due) };
+}
+
 const TP = { L, seeded, shuffled, norm, isBlank, sameSet, parseNum, pct, letterGrade, fmtTime, sourcesOf,
   finalItems, isComplete, totals, grade, choiceText, answerText, responseText, asText, typeLabel,
-  verdictOf, whyMissed, suggestCount, csvCell, confidenceBucket, BUCKET_LABEL, isWeak };
+  verdictOf, whyMissed, suggestCount, csvCell, confidenceBucket, BUCKET_LABEL, isWeak, BOX_DAYS, mastery };
 if (typeof module !== "undefined" && module.exports) module.exports = TP;

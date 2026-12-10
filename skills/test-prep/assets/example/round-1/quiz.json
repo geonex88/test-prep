@@ -22,10 +22,11 @@
           "membrane"
         ]
       ],
-      "explanation": "The cell (plasma) membrane is selectively permeable: it lets some things through and keeps others out.",
+      "explanation": "The cell membrane is a barrier that controls which substances can enter and leave the cell.",
       "source": {
         "title": "OpenStax Biology 2e, 5.1 Components and Structure",
-        "url": "https://openstax.org/books/biology-2e/pages/5-1-components-and-structure"
+        "url": "https://openstax.org/books/biology-2e/pages/5-1-components-and-structure",
+        "quote": "Cells exclude some substances, take in others, and excrete still others, all in controlled quantities."
       }
     },
     {
@@ -54,10 +55,17 @@
         }
       ],
       "explanation": "Passive transport moves things down their concentration gradient with no energy. Pumps use ATP to move things against the gradient.",
-      "source": {
-        "title": "OpenStax Biology 2e, 5.3 Active Transport",
-        "url": "https://openstax.org/books/biology-2e/pages/5-3-active-transport"
-      }
+      "sources": [
+        {
+          "title": "OpenStax Biology 2e, 5.3 Active Transport",
+          "url": "https://openstax.org/books/biology-2e/pages/5-3-active-transport",
+          "quote": "Oxygen and carbon dioxide molecules have no charge and pass through membranes by simple diffusion"
+        },
+        {
+          "title": "OpenStax Biology 2e, 5.2 Passive Transport",
+          "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport"
+        }
+      ]
     },
     {
       "id": "r1-q03",
@@ -67,11 +75,12 @@
       "angle": "true_false_fix",
       "prompt": "Bacteria cells have a nucleus.",
       "answer": false,
-      "correction": "Bacteria are prokaryotes. They have no nucleus; their DNA sits in the cytoplasm.",
+      "correction": "Bacteria are prokaryotes. They have no nucleus; their DNA is in an area called the nucleoid.",
       "explanation": "Prokaryotic cells, like bacteria, have no nucleus or other membrane-bound organelles.",
       "source": {
         "title": "OpenStax Biology 2e, 4.2 Prokaryotic Cells",
-        "url": "https://openstax.org/books/biology-2e/pages/4-2-prokaryotic-cells"
+        "url": "https://openstax.org/books/biology-2e/pages/4-2-prokaryotic-cells",
+        "quote": "lacks a nucleus, or any other membrane-bound organelle"
       }
     },
     {
@@ -98,10 +107,17 @@
         0
       ],
       "explanation": "Mitochondria release energy (ATP), ribosomes build proteins, and the Golgi packages and ships them.",
-      "source": {
-        "title": "OpenStax Biology 2e, 4.3 Eukaryotic Cells",
-        "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells"
-      }
+      "sources": [
+        {
+          "title": "OpenStax Biology 2e, 4.3 Eukaryotic Cells",
+          "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells",
+          "quote": "Sorting, tagging, packaging, and distributing lipids and proteins takes place in the Golgi apparatus"
+        },
+        {
+          "title": "OpenStax Biology 2e, 4.4 The Endomembrane System and Proteins",
+          "url": "https://openstax.org/books/biology-2e/pages/4-4-the-endomembrane-system-and-proteins"
+        }
+      ]
     },
     {
       "id": "r1-q07",
@@ -109,7 +125,7 @@
       "topic": "Cell division",
       "concept": "mitosis phase order",
       "angle": "sequence",
-      "prompt": "Put the phases of mitosis in order.",
+      "prompt": "Put these phases of mitosis in order.",
       "items": [
         "Prophase",
         "Metaphase",
@@ -119,7 +135,8 @@
       "explanation": "Prophase (chromosomes condense), metaphase (line up), anaphase (pull apart), telophase (two new nuclei form).",
       "source": {
         "title": "OpenStax Biology 2e, 10.2 The Cell Cycle",
-        "url": "https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle"
+        "url": "https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle",
+        "quote": "prophase, prometaphase, metaphase, anaphase, and telophase"
       }
     },
     {
@@ -145,7 +162,8 @@
       "explanation": "Osmosis is the diffusion of water across a membrane. Water moves toward the side with more dissolved solute.",
       "source": {
         "title": "OpenStax Biology 2e, 5.2 Passive Transport",
-        "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport"
+        "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport",
+        "quote": "water always moves from an area of higher water concentration to one of lower concentration"
       }
     },
     {
@@ -177,7 +195,8 @@
       "explanation": "Cell walls, chloroplasts and a large central vacuole are plant-cell features. Both kinds of cells have mitochondria and ribosomes.",
       "source": {
         "title": "OpenStax Biology 2e, 4.3 Eukaryotic Cells",
-        "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells"
+        "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells",
+        "quote": "Plant cells have a cell wall, chloroplasts and other specialized plastids, and a large central vacuole; whereas, animal cells do not."
       }
     },
     {
@@ -207,7 +226,8 @@
       "explanation": "A hypertonic solution has more solute than the cell, so water leaves the cell by osmosis.",
       "source": {
         "title": "OpenStax Biology 2e, 5.2 Passive Transport",
-        "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport"
+        "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport",
+        "quote": "the extracellular fluid having a higher osmolarity than the cell's cytoplasm"
       }
     },
     {
@@ -222,7 +242,8 @@
       "explanation": "Mitosis makes two cells that are copies of the parent, so each keeps all 46 chromosomes.",
       "source": {
         "title": "OpenStax Biology 2e, 10.2 The Cell Cycle",
-        "url": "https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle"
+        "url": "https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle",
+        "quote": "resulting in two genetically identical daughter cells"
       }
     },
     {
@@ -241,7 +262,8 @@
       "explanation": "Water moves by osmosis toward the side with more solute, which here is outside the cell.",
       "source": {
         "title": "OpenStax Biology 2e, 5.2 Passive Transport",
-        "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport"
+        "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport",
+        "quote": "the cell shrinks, or crenates"
       }
     },
     {
@@ -277,10 +299,11 @@
         ],
         "answer": 1
       },
-      "explanation": "Chloroplasts use light energy for photosynthesis. Without light, the plant can't make food and loses its green color.",
+      "explanation": "Chloroplasts use light energy for photosynthesis. Without light, the plant can't make the food it needs to grow.",
       "source": {
         "title": "OpenStax Biology 2e, 8.1 Overview of Photosynthesis",
-        "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"
+        "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+        "quote": "In all autotrophic eukaryotes, photosynthesis takes place inside an organelle called a chloroplast."
       }
     }
   ]

@@ -16,6 +16,7 @@ The pieces:
 - `scripts/server.py`: small local server that shows the quiz page and passes files between the page and you
 - `scripts/status.py`: tells you what the student is doing and what you need to do next (`--wait` blocks until then)
 - `scripts/validate_quiz.py`: checks a quiz and mixes up the topic order (`--fix-order`)
+- `scripts/progress.py`: readiness per topic and spaced-review due list across all sessions of a course
 - `assets/quiz.html`: the quiz page (all question types, timer, grading, explanations, progress chart, print and CSV export)
 - `references/question-formats.md`: quiz.json layout and every question type. **Read before writing questions.**
 - `references/sources.md`: trusted US sources by subject. **Read before researching.**
@@ -25,6 +26,13 @@ The pieces:
 Below, `SKILL_DIR` means the folder this file is in.
 
 ## 1. Find out what to test
+
+**Coming back?** First check for earlier practice in the same course:
+`python3 SKILL_DIR/scripts/progress.py --list` shows courses with past
+sessions, and `progress.py --course "<course>"` shows a readiness level per
+topic and which ideas are due for spaced review. If something is due, offer
+to start with a review round of those ideas (in a new session, written like
+a `review` round below) before adding new material.
 
 Gather these, skipping anything the user already told you. Ask everything
 you still need in one go, using your question tool if you have one,
@@ -165,6 +173,12 @@ independent fact-check, validate with `--require-factcheck`, rename the draft
 to `quiz.json`, then delete `<session>/next-request.json`.
 The page switches to the new round by itself. Start `status.py --wait`
 again.
+
+If `status.py` shows `"mode": "review"`, the student pressed **Review
+what's due** on the mastery card instead: write the round about exactly the
+`review_concepts` (they may come from earlier sessions of the course; find
+their earlier questions there), one or more questions each from a fresh
+angle, still `requested_count` in total.
 
 **`taking`** or **`graded`**: nothing to do yet; keep waiting.
 

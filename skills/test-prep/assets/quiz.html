@@ -82,6 +82,12 @@ ul.plain{margin:4px 0;padding-left:1.2em}
 .conf button.on,.seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .bucket-lucky{background:var(--warnbg);color:var(--warn)} .bucket-confident_miss{background:var(--badbg);color:var(--bad)}
 .bucket-knew{background:var(--goodbg);color:var(--good)} .bucket-gap{background:var(--soft)}
+.meter{margin:10px 0}
+.meter-head{display:flex;justify-content:space-between;gap:10px;font-size:.95rem;margin-bottom:4px}
+.meter-track{height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
+.meter-fill{height:100%;border-radius:999px}
+.meter-fill.lvl-hi{background:var(--good)} .meter-fill.lvl-mid{background:var(--warn)} .meter-fill.lvl-lo{background:var(--bad)}
+.meter-label.lvl-hi{color:var(--good)} .meter-label.lvl-mid{color:var(--warn)} .meter-label.lvl-lo{color:var(--bad)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0}
 .seg button.on{background:var(--accent);color:var(--accent-ink)}
@@ -360,6 +366,7 @@ function renderResults(r){
       concepts.length ? [h("div",{style:"margin-top:14px;font-weight:600"},"Ideas to review"), h("div",{class:"chips"},concepts.map(c=>h("span",{class:"chip"},c)))] : h("p",{style:"margin:14px 0 0"},"Perfect score. Nice work!"),
       h("p",{class:"sub",style:"margin:12px 0 0;font-size:.85rem"},"Letter grade uses a common scale (A 90+, B 80+, C 70+, D 60+). Your school's scale may differ.")),
     historyCard(),
+    h("div",{id:"mastery"}),
     h("div",{class:"toolbar",style:"margin:0 0 12px"}, seg, h("span",{style:"flex:1"}),
       h("button",{type:"button",onclick:()=>printResults(r)},"Print results"),
       h("button",{type:"button",onclick:()=>exportCSV(r)},"Export CSV"),
@@ -377,6 +384,33 @@ function renderResults(r){
              catch(err){ e.target.disabled=false; alert("Could not reach the helper: "+err.message); }}}, `Make round ${r.round+1}`))]) : null);
   drawList();
   if (waitingNext) startPolling();
+  else if (isLatest) loadMastery(r);
+}
+
+/* ---------- mastery & spaced review ---------- */
+async function loadMastery(r){
+  let data; try { data = await api("/api/progress"); } catch(e){ return; }
+  const box = document.getElementById("mastery"); if (!box) return;
+  const m = mastery(data.rounds || []);
+  if (!m.topics.length) return;
+  const days = ms => { const d = Math.ceil((ms - Date.now())/86400000); return d<=0 ? "now" : d===1 ? "tomorrow" : "in "+d+" days"; };
+  const upcoming = m.concepts.filter(c=>!c.isDue).sort((a,b)=>a.due-b.due)[0];
+  const countInp = h("input",{type:"number",min:1,max:200,value:Math.min(200,Math.max(5,m.due.length)),style:"width:5.5em","aria-label":"How many review questions"});
+  fill(box, h("div",{class:"card"},
+    h("h2",{},"Ready for the test?"),
+    h("p",{class:"sub",style:"margin:0 0 10px"}, data.course ? `Across all your ${data.course} practice.` : "Across all your practice rounds."),
+    m.topics.map(t=>h("div",{class:"meter"},
+      h("div",{class:"meter-head"}, h("span",{},t.topic||"General"), h("span",{class:"meter-label lvl-"+(t.level>=70?"hi":t.level>=40?"mid":"lo")}, t.label+" · "+t.level+"%")),
+      h("div",{class:"meter-track",role:"progressbar","aria-valuenow":t.level,"aria-valuemin":0,"aria-valuemax":100,"aria-label":(t.topic||"General")+" mastery"},
+        h("div",{class:"meter-fill lvl-"+(t.level>=70?"hi":t.level>=40?"mid":"lo"),style:`width:${Math.max(3,t.level)}%`})))),
+    m.due.length
+      ? [h("p",{style:"margin:14px 0 6px"}, h("b",{},`${m.due.length} idea${m.due.length>1?"s are":" is"} due for review: `), m.due.slice(0,8).map(c=>c.concept).join(", ")+(m.due.length>8?"…":"")),
+         h("div",{class:"row"}, "Questions:", countInp,
+           h("button",{type:"button",onclick:async e=>{ e.target.disabled=true;
+             try{ await api("/api/next",{after_round:r.round, count:Math.max(1,Math.min(200,+countInp.value||5)), mode:"review", concepts:m.due.map(c=>c.concept)}); await refresh(true); }
+             catch(err){ e.target.disabled=false; alert("Could not reach the helper: "+err.message); }}}, "Review what's due"))]
+      : h("p",{style:"margin:14px 0 0"}, "Nothing is due for review right now."+(upcoming ? ` Next review: ${days(upcoming.due)}.` : "")),
+    h("p",{class:"sub",style:"margin:10px 0 0;font-size:.85rem"},"Ideas you get right on different days move up and come back less often. Misses and guesses come back sooner.")));
 }
 
 /* ---------- waiting views ---------- */

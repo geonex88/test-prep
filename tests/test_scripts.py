@@ -177,3 +177,16 @@ class ServerAndStatusTests(TempSession):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MasteryParityTests(unittest.TestCase):
+    def test_python_matches_vectors(self):
+        import progress
+        v = json.loads((ROOT / "tests" / "mastery_vectors.json").read_text())
+        m = progress.mastery(v["rounds"], progress._ms(v["now"]))
+        by = {c["concept"]: c for c in m["concepts"]}
+        for k, e in v["expected"].items():
+            self.assertEqual((by[k]["box"], by[k]["isDue"]), (e["box"], e["isDue"]), k)
+        for k in v["expected_missing"]:
+            self.assertNotIn(k, by)
+        self.assertEqual(by["B"]["due"], progress._ms("2026-01-03T15:00:00Z") + 2 * 86400000)

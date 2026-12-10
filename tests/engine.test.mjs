@@ -118,3 +118,15 @@ test("confidence buckets and weak spots", () => {
   assert.ok(!T.isWeak({ score: 1, confidence: "unsure" }));
   assert.ok(T.isWeak({ score: 0.5, confidence: "sure" }));
 });
+
+test("mastery matches the shared vectors (also checked in Python)", () => {
+  const v = require("./mastery_vectors.json");
+  const m = T.mastery(v.rounds, Date.parse(v.now));
+  const by = Object.fromEntries(m.concepts.map(c => [c.concept, c]));
+  for (const [k, e] of Object.entries(v.expected)) {
+    assert.equal(by[k].box, e.box, k);
+    assert.equal(by[k].isDue, e.isDue, k);
+  }
+  for (const k of v.expected_missing) assert.ok(!by[k], k);
+  assert.equal(by.B.due, Date.parse("2026-01-03T15:00:00Z") + 2 * 86400000);
+});

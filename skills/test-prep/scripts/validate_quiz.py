@@ -291,14 +291,23 @@ def check_followup(quiz, path, errors, warnings):
             (right if ok else missed).add(c)
     right -= missed
 
+    req = {}
     try:
         req = json.loads((session / "next-request.json").read_text(encoding="utf-8"))
-        if int(req.get("after_round", -1)) == rnd - 1 and len(qs) != int(req.get("count", len(qs))):
-            errors.append(f"the student asked for {req['count']} questions; this round has {len(qs)}")
+        if int(req.get("after_round", -1)) != rnd - 1:
+            req = {}
     except (FileNotFoundError, json.JSONDecodeError, ValueError):
         pass
+    if req and len(qs) != int(req.get("count", len(qs))):
+        errors.append(f"the student asked for {req['count']} questions; this round has {len(qs)}")
 
     concepts = [q.get("concept") for q in qs]
+    if req.get("mode") == "review":
+        # spaced review: cover exactly the concepts that came due
+        missing = sorted(set(req.get("concepts", [])) - set(concepts))
+        if missing and len(qs) >= len(req.get("concepts", [])):
+            errors.append(f"review concepts with no question: {missing}")
+        missed, right = set(), set()
     uncovered = sorted(missed - set(concepts))
     if uncovered and len(qs) >= len(missed):
         errors.append(f"missed concepts with no question in this round: {uncovered} "

@@ -131,6 +131,11 @@ def make_handler(session):
                 return self._send(200, {"ok": True, "session": str(session)})
             if path == "/api/state":
                 return self._send(200, session_state(session))
+            if path == "/api/progress":  # every round of every session of this course, for mastery
+                import progress  # lazy: progress imports this module
+                course = (read_json(session / "session.json") or {}).get("course")
+                rounds = progress.course_rounds(session.parent, course) if course else session_state(session)["rounds"]
+                return self._send(200, {"course": course, "rounds": rounds})
             # static files: the page's own assets, and media saved in the session (diagrams)
             for prefix, root in (("/assets/", ASSETS), ("/media/", session / "media")):
                 if path.startswith(prefix):
@@ -168,6 +173,11 @@ def make_handler(session):
                     return self._send(400, {"error": "need after_round and count"})
                 req = {"after_round": after, "count": count,
                        "requested_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                if data.get("mode") == "review":
+                    concepts = [str(c)[:200] for c in (data.get("concepts") or []) if c][:50]
+                    if not concepts:
+                        return self._send(400, {"error": "review needs concepts"})
+                    req.update(mode="review", concepts=concepts)
                 write_json_atomic(session / "next-request.json", req)
                 return self._send(200, {"ok": True})
             return self._send(404, {"error": "not found"})

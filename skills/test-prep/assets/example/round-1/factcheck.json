@@ -1,0 +1,60 @@
+{
+ "checked_at": "2026-12-10T10:00:00",
+ "questions": {
+  "r1-q01": {
+   "verdict": "confirmed",
+   "quote": "water always moves from an area of higher water concentration to one of lower concentration",
+   "note": "Lower water concentration = more solute, so choice A matches. Source defines osmosis as 'the movement of free water molecules through a semipermeable membrane'. Distractors are clearly wrong. Endocytosis (choice D rationale) is not on this page, but that only affects a distractor rationale."
+  },
+  "r1-q02": {
+   "verdict": "confirmed",
+   "quote": "Plant cells have a cell wall, chloroplasts and other specialized plastids, and a large central vacuole; whereas, animal cells do not.",
+   "note": "Same page says every eukaryotic cell has ribosomes and mitochondria, so B and D are correctly excluded."
+  },
+  "r1-q03": {
+   "verdict": "confirmed",
+   "quote": "lacks a nucleus, or any other membrane-bound organelle",
+   "note": "Minor: the correction says DNA 'sits in the cytoplasm'. The source says it is in the nucleoid ('Prokaryotic DNA is in the cell's central part: the nucleoid'). Consider rewording to 'in a region called the nucleoid'."
+  },
+  "r1-q04": {
+   "verdict": "confirmed",
+   "quote": "Cells exclude some substances, take in others, and excrete still others, all in controlled quantities.",
+   "note": "This sentence is in the page's opening paragraph about the plasma membrane. The page does not use the term 'selectively permeable' (used in the explanation). Accepted answers are fine; 'cell wall' is correctly not accepted."
+  },
+  "r1-q05": {
+   "verdict": "confirmed",
+   "quote": "the extracellular fluid having a higher osmolarity than the cell's cytoplasm",
+   "note": "That is the source's definition of hypertonic. The source also says water leaves the cell and 'the cell shrinks, or crenates', so 'out of' is correct."
+  },
+  "r1-q06": {
+   "verdict": "confirmed",
+   "quote": "Sorting, tagging, packaging, and distributing lipids and proteins takes place in the Golgi apparatus",
+   "note": "Rechecked with the added source, 4.4. That page also says modified proteins 'are packaged into secretory vesicles', which supports 'packages and ships proteins'. The ribosome match is supported by 4.3 ('responsible for protein synthesis'), and so is mitochondria = releases energy from food ('making ATP using the chemical energy in glucose and other nutrients'). 'Stores water' is a correct unused distractor."
+  },
+  "r1-q07": {
+   "verdict": "confirmed",
+   "quote": "prophase, prometaphase, metaphase, anaphase, and telophase",
+   "note": "The four items are in the correct relative order. However, the source lists five phases, including prometaphase. The prompt 'Put the phases of mitosis in order' implies these four are all of them, and a student using this source could object. Suggest 'Put these phases of mitosis in order' or add a note that some textbooks include prometaphase."
+  },
+  "r1-q08": {
+   "verdict": "confirmed",
+   "quote": "Oxygen and carbon dioxide molecules have no charge and pass through membranes by simple diffusion",
+   "note": "Rechecked with the added source, 5.2. That page says passive transport 'does not require the cell to exert any of its energy' and 'Osmosis is a special case of diffusion', so oxygen diffusion and osmosis are both passive. 5.3 says 'The sodium-potassium pump is an example of primary active transport' and that active transport requires ATP. All three items are correctly sorted."
+  },
+  "r1-q09": {
+   "verdict": "confirmed",
+   "quote": "resulting in two genetically identical daughter cells",
+   "note": "The page does not mention 46 or say outright that the chromosome number stays the same. The figure 46 comes from the prompt, and 'genetically identical' daughter cells means each keeps the parent's chromosome number."
+  },
+  "r1-q10": {
+   "verdict": "confirmed",
+   "quote": "the cell shrinks, or crenates",
+   "note": "Said of red blood cells in a hypertonic solution, where water leaves the cell. The key points (water out, by osmosis, outside hypertonic) are correct and complete."
+  },
+  "r1-q11": {
+   "verdict": "confirmed",
+   "quote": "In all autotrophic eukaryotes, photosynthesis takes place inside an organelle called a chloroplast.",
+   "note": "The source also says 'energy from sunlight is absorbed by chlorophyll', which supports chloroplast (A) and 'no light' (B). Minor: the page doesn't discuss plants losing their green color in the dark, so the explanation's 'loses its green color' claim isn't sourced. The answers themselves are unambiguous."
+  }
+ }
+}

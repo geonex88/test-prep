@@ -1,0 +1,174 @@
+{
+ "now": "2026-01-06T16:00:00Z",
+ "rounds": [
+  {
+   "quiz": {
+    "questions": [
+     {
+      "id": "q0",
+      "concept": "A",
+      "topic": "T1"
+     },
+     {
+      "id": "q1",
+      "concept": "B",
+      "topic": "T1"
+     },
+     {
+      "id": "q2",
+      "concept": "C",
+      "topic": "T2"
+     }
+    ]
+   },
+   "results": {
+    "submitted_at": "2026-01-01T15:00:00Z",
+    "items": [
+     {
+      "id": "q0",
+      "score": 1,
+      "confidence": "sure"
+     },
+     {
+      "id": "q1",
+      "score": 1,
+      "confidence": null
+     },
+     {
+      "id": "q2",
+      "score": 1,
+      "confidence": "guess"
+     }
+    ]
+   },
+   "grading": null
+  },
+  {
+   "quiz": {
+    "questions": [
+     {
+      "id": "q0",
+      "concept": "A",
+      "topic": "T1"
+     }
+    ]
+   },
+   "results": {
+    "submitted_at": "2026-01-01T15:00:00Z",
+    "items": [
+     {
+      "id": "q0",
+      "score": 1,
+      "confidence": "sure"
+     }
+    ]
+   },
+   "grading": null
+  },
+  {
+   "quiz": {
+    "questions": [
+     {
+      "id": "q0",
+      "concept": "A",
+      "topic": "T1"
+     }
+    ]
+   },
+   "results": {
+    "submitted_at": "2026-01-02T15:00:00Z",
+    "items": [
+     {
+      "id": "q0",
+      "score": 1,
+      "confidence": null
+     }
+    ]
+   },
+   "grading": null
+  },
+  {
+   "quiz": {
+    "questions": [
+     {
+      "id": "q0",
+      "concept": "B",
+      "topic": "T1"
+     }
+    ]
+   },
+   "results": {
+    "submitted_at": "2026-01-03T15:00:00Z",
+    "items": [
+     {
+      "id": "q0",
+      "score": 1,
+      "confidence": "unsure"
+     }
+    ]
+   },
+   "grading": null
+  },
+  {
+   "quiz": {
+    "questions": [
+     {
+      "id": "q0",
+      "concept": "A",
+      "topic": "T1"
+     }
+    ]
+   },
+   "results": {
+    "submitted_at": "2026-01-05T15:00:00Z",
+    "items": [
+     {
+      "id": "q0",
+      "score": 0,
+      "confidence": "sure"
+     }
+    ]
+   },
+   "grading": null
+  },
+  {
+   "quiz": {
+    "questions": [
+     {
+      "id": "x",
+      "concept": "D",
+      "topic": "T2"
+     }
+    ]
+   },
+   "results": {
+    "submitted_at": "2026-01-06T15:00:00Z",
+    "items": [
+     {
+      "id": "x",
+      "needs_review": true,
+      "score": null
+     }
+    ]
+   },
+   "grading": null
+  }
+ ],
+ "expected": {
+  "A": {
+   "box": 0,
+   "isDue": true
+  },
+  "B": {
+   "box": 2,
+   "isDue": true
+  },
+  "C": {
+   "box": 0,
+   "isDue": true
+  }
+ },
+ "expected_missing": [
+  "D"
+ ]
+}
