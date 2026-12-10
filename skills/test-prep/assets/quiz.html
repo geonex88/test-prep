@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test Prep</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%8F%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -17,7 +18,18 @@
   --accent:#7ea1ff;--accent-ink:#0d1330;--good:#53d18b;--goodbg:#12301f;--bad:#ff9a62;--badbg:#3a1c0e;
   --warn:#f3c64a;--warnbg:#332809;}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:1.0625rem;line-height:1.55}
+body.font-readable{font-family:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif}
+body.font-readable input,body.font-readable textarea,body.font-readable select,body.font-readable button{font-family:inherit}
+body.spacing-wide{line-height:1.9;letter-spacing:.02em;word-spacing:.08em}
+body.spacing-wide label.opt{padding:14px 12px}
+body.contrast-high{--muted:var(--ink);--line:#6b6b6b;--soft:color-mix(in srgb,var(--bg) 80%,var(--ink) 20%)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.spinner{animation:none}*{scroll-behavior:auto!important}}
+.speak{border:0;background:transparent;padding:2px 6px;font-size:1.05rem;line-height:1}
+.speak[aria-pressed=true]{color:var(--accent)}
+.prefs{position:fixed;right:16px;top:16px;z-index:60;width:min(340px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 16px 50px rgba(0,0,0,.25)}
+.prefs .row{justify-content:space-between}
 main{max-width:820px;margin:0 auto;padding:28px 18px 120px}
 h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
 h2{font-size:1.2rem;margin:0 0 10px}
@@ -122,6 +134,76 @@ ul.plain{margin:4px 0;padding-left:1.2em}
 "use strict";
 const S = { state:null, round:null, answers:{}, conf:{}, startedAt:null, timerEnd:null, timerId:null,
             poll:null, lastJSON:"", filter:"all", confirmSubmit:false, viewRound:null };
+
+/* ---------- display & reading preferences ---------- */
+const P = Object.assign({size:100, font:"default", spacing:false, contrast:false, rate:1, extTime:1},
+  (()=>{ try{ return JSON.parse(localStorage.getItem("tp:prefs")||"{}"); }catch(e){ return {}; } })());
+function savePrefs(){ try{ localStorage.setItem("tp:prefs", JSON.stringify(P)); }catch(e){} applyPrefs(); }
+function applyPrefs(){
+  document.documentElement.style.fontSize = P.size + "%";
+  document.body.classList.toggle("font-readable", P.font==="readable");
+  document.body.classList.toggle("spacing-wide", !!P.spacing);
+  document.body.classList.toggle("contrast-high", !!P.contrast);
+}
+const canSpeak = typeof window!=="undefined" && "speechSynthesis" in window;
+let speakingBtn = null;
+function speak(text, btn){
+  if (!canSpeak) return;
+  const wasMe = speakingBtn === btn;
+  speechSynthesis.cancel();
+  if (speakingBtn) speakingBtn.setAttribute("aria-pressed","false");
+  speakingBtn = null;
+  if (wasMe) return;                       // second press stops
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = P.rate; u.lang = "en-US";
+  u.onend = u.onerror = () => { if (speakingBtn===btn){ btn.setAttribute("aria-pressed","false"); speakingBtn=null; } };
+  speakingBtn = btn; btn.setAttribute("aria-pressed","true");
+  speechSynthesis.speak(u);
+}
+function spokenText(q){
+  const parts = [];
+  if (q.passage) parts.push(q.passage);
+  if (q.type==="fill_blank") parts.push(q.prompt.replace(/_{3,}/g," blank "));
+  else if (q.type==="inline_choice") parts.push(q.prompt.replace(/\{\{(\d+)\}\}/g,(m,k)=>" blank, choose "+q.blanks[+k].options.join(", or ")+", "));
+  else if (q.type==="two_part") parts.push("Part A. "+q.part_a.prompt+" "+q.part_a.choices.map((c,k)=>L[k]+". "+c).join(". ")+". Part B. "+q.part_b.prompt+" "+q.part_b.choices.map((c,k)=>L[k]+". "+c).join(". "));
+  else parts.push(q.prompt||"");
+  if (q.type==="mc"||q.type==="multi_select") parts.push(q.choices.map((c,k)=>L[k]+". "+c).join(". "));
+  if (q.type==="true_false") parts.push("True or false?");
+  if (q.type==="matching") parts.push("Match: "+q.left.join(", ")+". Choices: "+q.right.join(", "));
+  if (q.type==="classify") parts.push("Groups: "+q.categories.join(", ")+". Items: "+q.items.map(i=>i.text).join(", "));
+  if (q.type==="ordering") parts.push("Items: "+q.items.join(", "));
+  return parts.join(". ");
+}
+function speakButton(text){
+  if (!canSpeak) return null;
+  const b = h("button",{type:"button",class:"speak","aria-label":"Read aloud","aria-pressed":"false",title:"Read aloud"},"🔊");
+  b.addEventListener("click", ()=>speak(typeof text==="function"?text():text, b));
+  return b;
+}
+function openPrefs(){
+  const old = document.querySelector(".prefs"); if (old){ old.remove(); return; }
+  const panel = h("div",{class:"prefs",role:"dialog","aria-label":"Display and reading settings"});
+  const close = () => panel.remove();
+  const toggle = (key,label) => h("label",{class:"row"}, label, h("input",{type:"checkbox",checked:!!P[key],onchange:e=>{P[key]=e.target.checked; savePrefs();}}));
+  const draw = () => fill(panel,
+    h("div",{class:"qhead"}, h("b",{},"Display & reading"), h("button",{type:"button",class:"small",onclick:close,"aria-label":"Close settings"},"✕")),
+    h("div",{class:"row"}, "Text size",
+      h("span",{class:"toolbar"},
+        h("button",{type:"button",class:"small","aria-label":"Smaller text",onclick:()=>{P.size=Math.max(80,P.size-10); savePrefs(); draw();}},"A−"),
+        h("span",{"aria-live":"polite"},P.size+"%"),
+        h("button",{type:"button",class:"small","aria-label":"Larger text",onclick:()=>{P.size=Math.min(180,P.size+10); savePrefs(); draw();}},"A+"))),
+    h("label",{class:"row"}, "Easy-to-read font", h("input",{type:"checkbox",checked:P.font==="readable",onchange:e=>{P.font=e.target.checked?"readable":"default"; savePrefs();}})),
+    toggle("spacing","Extra spacing"),
+    toggle("contrast","High contrast"),
+    canSpeak ? h("label",{class:"row"}, "Read-aloud speed",
+      h("select",{onchange:e=>{P.rate=+e.target.value; savePrefs();}}, [[0.75,"Slower"],[1,"Normal"],[1.25,"Faster"]].map(([v,t])=>h("option",{value:v,selected:P.rate===v},t)))) : null,
+    h("label",{class:"row"}, "Extended time",
+      h("select",{onchange:e=>{P.extTime=+e.target.value; savePrefs();}}, [[1,"Standard"],[1.5,"1.5× time"],[2,"2× time"]].map(([v,t])=>h("option",{value:v,selected:P.extTime===v},t)))),
+    h("p",{class:"hint",style:"margin:8px 0 0"},"Extended time multiplies the timer when you start it. Settings are saved in this browser."));
+  draw(); document.body.append(panel);
+  const f = panel.querySelector("button,input,select"); if (f) f.focus();
+  panel.addEventListener("keydown", e=>{ if (e.key==="Escape") close(); });
+}
 
 /* ---------- small helpers ---------- */
 function h(tag, attrs, ...kids){
@@ -228,7 +310,7 @@ function renderInput(q){
 function questionCard(q, i){
   const inPrompt = q.type==="fill_blank" || q.type==="inline_choice";
   return h("section",{class:"card",id:"q-"+q.id},
-    h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1)), h("span",{class:"tag"},typeLabel(q))),
+    h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1), speakButton(()=>spokenText(q))), h("span",{class:"tag"},typeLabel(q))),
     q.passage ? h("div",{class:"passage"},q.passage) : null,
     !inPrompt && q.prompt ? h("p",{class:"prompt"},q.prompt) : null,
     renderInput(q),
@@ -258,13 +340,14 @@ function renderQuiz(r){
   const drawTimerBox = () => {
     if (S.timerEnd) { fill(timerBox, h("span",{},"Time left: "), h("span",{class:"timer",id:"timer"},"")); tick(); return; }
     const inp = h("input",{type:"number",min:1,max:600,value:preset||"",placeholder:"min",style:"width:5.5em","aria-label":"Timer minutes"});
-    fill(timerBox, h("span",{},"Timer:"), inp, h("button",{type:"button",onclick:()=>{const m=+inp.value; if(m>0){S.timerEnd=Date.now()+m*60000; saveLocal(); drawTimerBox();}}},"Start"));
+    fill(timerBox, h("span",{},"Timer:"), inp, P.extTime>1 ? h("span",{class:"hint",style:"margin:0"},"× "+P.extTime) : null, h("button",{type:"button",onclick:()=>{const m=+inp.value*(P.extTime||1); if(m>0){S.timerEnd=Date.now()+m*60000; saveLocal(); drawTimerBox();}}},"Start"));
   };
   const root = app(); fill(root, 
     h("h1",{}, quiz.title || sess.title || "Practice quiz"),
     h("p",{class:"sub"}, [sess.course, sess.grade_label || sess.level, sess.state, "Round "+r.round].filter(Boolean).join(" · ")),
     h("div",{class:"sticky"}, h("div",{class:"toolbar"},
       h("span",{id:"progress"}), h("span",{style:"flex:1"}), timerBox,
+      h("button",{type:"button",onclick:openPrefs,"aria-label":"Display and reading settings"},"Aa"),
       h("button",{type:"button",onclick:()=>printQuiz(r,false)},"Print test"),
       h("button",{type:"button",onclick:()=>printQuiz(r,true)},"Print with answer key"))),
     quiz.instructions ? h("div",{class:"card"},quiz.instructions) : null,
@@ -374,6 +457,7 @@ function renderResults(r){
     historyCard(),
     h("div",{id:"mastery"}),
     h("div",{class:"toolbar",style:"margin:0 0 12px"}, seg, h("span",{style:"flex:1"}),
+      h("button",{type:"button",onclick:openPrefs,"aria-label":"Display and reading settings"},"Aa"),
       h("button",{type:"button",onclick:()=>openFlashcards(r)},"Flashcards"),
       h("button",{type:"button",onclick:()=>printStudySheet(r)},"Study sheet"),
       h("button",{type:"button",onclick:()=>printResults(r)},"Print results"),
@@ -447,7 +531,7 @@ function openFlashcards(r){
     }
     const q = deck[i];
     fill(overlay, h("div",{class:"fc-card"},
-      h("div",{class:"qhead"}, h("span",{class:"qnum"},`Card ${i+1} of ${deck.length}`+(learning.length?` · ${learning.length} to repeat`:"")), h("button",{type:"button",class:"small",onclick:close,"aria-label":"Close flashcards"},"✕")),
+      h("div",{class:"qhead"}, h("span",{class:"qnum"},`Card ${i+1} of ${deck.length}`+(learning.length?` · ${learning.length} to repeat`:""), speakButton(()=>flipped ? asText(answerText(q))+". "+(q.explanation||"") : spokenText(q))), h("button",{type:"button",class:"small",onclick:close,"aria-label":"Close flashcards"},"✕")),
       h("button",{type:"button",class:"fc-face","aria-live":"polite",onclick:()=>{flipped=!flipped; draw();}},
         flipped ? [h("div",{class:"fc-answer"}, asText(answerText(q))), h("div",{class:"fc-expl"}, q.explanation||"")]
                 : [q.passage ? h("div",{class:"passage"},q.passage) : null, h("div",{class:"fc-prompt"}, promptText(q)), cardDetail(q), h("div",{class:"hint",style:"margin-top:14px"},"Tap or press space to flip")]),
@@ -582,6 +666,7 @@ function render(){
   if (!isComplete(r)) return renderWaiting("Almost done", "Your answers are saved. Claude is grading your written answers and will explain anything you missed. This page will update by itself.");
   renderResults(r);
 }
+applyPrefs();
 refresh(true);
 </script>
 </body>
