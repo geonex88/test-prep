@@ -82,6 +82,12 @@ ul.plain{margin:4px 0;padding-left:1.2em}
 .conf button.on,.seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .bucket-lucky{background:var(--warnbg);color:var(--warn)} .bucket-confident_miss{background:var(--badbg);color:var(--bad)}
 .bucket-knew{background:var(--goodbg);color:var(--good)} .bucket-gap{background:var(--soft)}
+.fc-overlay{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,#000 15%);display:flex;align-items:center;justify-content:center;padding:18px}
+.fc-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(640px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.fc-face{display:block;width:100%;min-height:240px;text-align:left;padding:26px;margin:12px 0;border-radius:14px;font-size:1.15rem;white-space:pre-wrap}
+.fc-prompt{font-weight:600}
+.fc-answer{font-weight:700;font-size:1.2rem;margin-bottom:10px;color:var(--good)}
+.fc-expl{color:var(--muted);font-size:1rem}
 .meter{margin:10px 0}
 .meter-head{display:flex;justify-content:space-between;gap:10px;font-size:.95rem;margin-bottom:4px}
 .meter-track{height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
@@ -368,6 +374,8 @@ function renderResults(r){
     historyCard(),
     h("div",{id:"mastery"}),
     h("div",{class:"toolbar",style:"margin:0 0 12px"}, seg, h("span",{style:"flex:1"}),
+      h("button",{type:"button",onclick:()=>openFlashcards(r)},"Flashcards"),
+      h("button",{type:"button",onclick:()=>printStudySheet(r)},"Study sheet"),
       h("button",{type:"button",onclick:()=>printResults(r)},"Print results"),
       h("button",{type:"button",onclick:()=>exportCSV(r)},"Export CSV"),
       h("button",{type:"button",onclick:()=>printQuiz(r,true)},"Print test + key")),
@@ -385,6 +393,80 @@ function renderResults(r){
   drawList();
   if (waitingNext) startPolling();
   else if (isLatest) loadMastery(r);
+}
+
+/* ---------- study sheet & flashcards ---------- */
+function weakItems(r){
+  const qs = Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
+  const order = {confident_miss:0, gap:1, lucky:2};
+  return finalItems(r).filter(isWeak).map(it=>({it, q:qs[it.id]})).filter(x=>x.q)
+    .sort((a,b)=>(order[confidenceBucket(a.it.score,a.it.confidence)]??1)-(order[confidenceBucket(b.it.score,b.it.confidence)]??1));
+}
+function promptText(q){ return q.type==="two_part" ? q.part_a.prompt : q.type==="inline_choice" ? q.prompt.replace(/\{\{\d+\}\}/g,"____") : (q.prompt||""); }
+function cardDetail(q){
+  const list = xs => h("ul",{class:"plain",style:"font-size:1rem;font-weight:400"}, xs.map(x=>h("li",{},x)));
+  switch(q.type){
+    case "mc": case "multi_select": return list(q.choices.map((c,k)=>L[k]+". "+c));
+    case "two_part": return list(q.part_a.choices.map((c,k)=>L[k]+". "+c));
+    case "matching": return list(q.left.map(x=>x+" → ?"));
+    case "classify": return [h("div",{class:"hint",style:"margin:8px 0 0"},"Groups: "+q.categories.join(" / ")), list(q.items.map(it=>it.text))];
+    case "ordering": return list(shuffled(q.items.length,q.id).map(v=>q.items[v]));
+  }
+  return null;
+}
+function printStudySheet(r){
+  const sess=S.state.session||{}; const weak=weakItems(r);
+  const byTopic={}; for (const x of weak) (byTopic[x.q.topic||"General"]=byTopic[x.q.topic||"General"]||[]).push(x);
+  doPrint([h("h1",{}, "Study sheet: "+(r.quiz.title||sess.title||"Practice test")),
+    h("p",{}, [sess.course, sess.grade_label||sess.level, "Round "+r.round, new Date().toLocaleDateString()].filter(Boolean).join(" · ")),
+    weak.length ? h("p",{}, `${weak.length} idea${weak.length>1?"s":""} to review. Ones marked ★ are answers you were sure about but got wrong: those are mix-ups worth fixing first.`)
+                : h("p",{},"Nothing to review. You got every question right without guessing."),
+    Object.entries(byTopic).map(([topic, xs])=>[h("h2",{style:"margin-top:14pt"},topic),
+      xs.map(({q,it})=>h("div",{class:"pq"},
+        h("div",{}, h("b",{}, (confidenceBucket(it.score,it.confidence)==="confident_miss"?"★ ":"")+(q.concept||"")), q.concept?" — ":"", promptText(q)),
+        h("div",{}, h("b",{},"Answer: "), asText(answerText(q)).replace(/\n/g,"; ")),
+        h("div",{}, q.explanation||""),
+        sourcesOf(q).map(src=>h("div",{style:"font-size:10pt;color:#444"}, src.quote?"“"+src.quote+"” — ":"", src.title, src.url?" ("+src.url+")":""))))])]);
+}
+function openFlashcards(r){
+  let deck = weakItems(r).map(x=>x.q);
+  if (!deck.length) deck = r.quiz.questions.slice();
+  let i = 0, flipped = false, learning = [], got = 0;
+  const overlay = h("div",{class:"fc-overlay",role:"dialog","aria-modal":"true","aria-label":"Flashcards"});
+  const close = () => { document.removeEventListener("keydown", onKey); overlay.remove(); };
+  const next = (known) => {
+    if (known === false) learning.push(deck[i]); else if (known === true) got++;
+    i++; flipped = false;
+    if (i >= deck.length && learning.length){ deck = learning; learning = []; i = 0; }
+    draw();
+  };
+  function draw(){
+    if (i >= deck.length){
+      return fill(overlay, h("div",{class:"fc-card"}, h("h2",{},"Done!"), h("p",{},`You worked through all the cards.`),
+        h("div",{class:"toolbar"}, h("button",{type:"button",class:"primary",onclick:()=>{deck=weakItems(r).map(x=>x.q); if(!deck.length) deck=r.quiz.questions.slice(); i=0; got=0; learning=[]; draw();}},"Start over"), h("button",{type:"button",onclick:close},"Close"))));
+    }
+    const q = deck[i];
+    fill(overlay, h("div",{class:"fc-card"},
+      h("div",{class:"qhead"}, h("span",{class:"qnum"},`Card ${i+1} of ${deck.length}`+(learning.length?` · ${learning.length} to repeat`:"")), h("button",{type:"button",class:"small",onclick:close,"aria-label":"Close flashcards"},"✕")),
+      h("button",{type:"button",class:"fc-face","aria-live":"polite",onclick:()=>{flipped=!flipped; draw();}},
+        flipped ? [h("div",{class:"fc-answer"}, asText(answerText(q))), h("div",{class:"fc-expl"}, q.explanation||"")]
+                : [q.passage ? h("div",{class:"passage"},q.passage) : null, h("div",{class:"fc-prompt"}, promptText(q)), cardDetail(q), h("div",{class:"hint",style:"margin-top:14px"},"Tap or press space to flip")]),
+      flipped ? h("div",{class:"toolbar",style:"justify-content:center"},
+          h("button",{type:"button",onclick:()=>next(false)},"Still learning"),
+          h("button",{type:"button",class:"primary",onclick:()=>next(true)},"Got it"))
+        : h("div",{class:"toolbar",style:"justify-content:center"},
+          h("button",{type:"button",disabled:i===0,onclick:()=>{i--; flipped=false; draw();}},"← Back"),
+          h("button",{type:"button",onclick:()=>next(null)},"Skip →"))));
+    const face = overlay.querySelector(".fc-face"); if (face) face.focus();
+  }
+  function onKey(e){
+    if (e.key==="Escape") return close();
+    if (e.key===" " && i<deck.length){ e.preventDefault(); flipped=!flipped; draw(); }
+    else if (e.key==="ArrowRight" && i<deck.length) next(flipped ? true : null);
+    else if (e.key==="ArrowLeft" && i>0){ i--; flipped=false; draw(); }
+  }
+  document.addEventListener("keydown", onKey);
+  document.body.append(overlay); draw();
 }
 
 /* ---------- mastery & spaced review ---------- */
