@@ -23,14 +23,34 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
-APP_HTML = SKILL_DIR / "assets" / "quiz.html"
+ASSETS = SKILL_DIR / "assets"
+APP_HTML = ASSETS / "quiz.html"
 MAX_BODY = 5 * 1024 * 1024
+STATIC_TYPES = {
+    ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+    ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf",
+    ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+    ".gif": "image/gif", ".svg": "image/svg+xml", ".webp": "image/webp",
+}
+
+
+def safe_file(root, rel):
+    """Resolve rel inside root; refuse anything that escapes it or isn't a known type."""
+    try:
+        root = Path(root).resolve()
+        f = (root / urllib.parse.unquote(rel)).resolve()
+    except (OSError, ValueError):
+        return None
+    if root not in f.parents or not f.is_file() or f.suffix.lower() not in STATIC_TYPES:
+        return None
+    return f
 
 
 def read_json(path):
@@ -111,6 +131,15 @@ def make_handler(session):
                 return self._send(200, {"ok": True, "session": str(session)})
             if path == "/api/state":
                 return self._send(200, session_state(session))
+            # static files: the page's own assets, and media saved in the session (diagrams)
+            for prefix, root in (("/assets/", ASSETS), ("/media/", session / "media")):
+                if path.startswith(prefix):
+                    f = safe_file(root, path[len(prefix):])
+                    if f:
+                        return self._send(200, f.read_bytes(), STATIC_TYPES[f.suffix.lower()])
+                    break
+            if path in ("/engine.js",):  # page loads engine.js relative to itself
+                return self._send(200, (ASSETS / "engine.js").read_bytes(), STATIC_TYPES[".js"])
             return self._send(404, {"error": "not found"})
 
         def do_POST(self):

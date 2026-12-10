@@ -1,0 +1,108 @@
+// Tests for skills/test-prep/assets/engine.js. Run: node --test tests/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const T = require("../skills/test-prep/assets/engine.js");
+const quiz = require("../skills/test-prep/assets/example/round-1/quiz.json");
+const Q = Object.fromEntries(quiz.questions.map(q => [q.type, q]));
+
+test("example quiz covers all 11 question types", () => {
+  assert.equal(Object.keys(Q).length, 11);
+});
+
+test("blank answers score 0 without review", () => {
+  for (const q of quiz.questions) {
+    if (q.type === "ordering") continue;
+    const g = T.grade(q, null);
+    assert.equal(g.score, 0, q.type);
+    assert.ok(!g.needs_review, q.type);
+  }
+});
+
+test("multiple choice and true/false", () => {
+  assert.equal(T.grade(Q.mc, Q.mc.answer).score, 1);
+  assert.equal(T.grade(Q.mc, (Q.mc.answer + 1) % 4).score, 0);
+  assert.equal(T.grade(Q.true_false, Q.true_false.answer).score, 1);
+  assert.equal(T.grade(Q.true_false, !Q.true_false.answer).score, 0);
+});
+
+test("select all that apply is all-or-nothing and order-free", () => {
+  const q = Q.multi_select;
+  assert.equal(T.grade(q, [...q.answer].reverse()).score, 1);
+  assert.equal(T.grade(q, q.answer.slice(1)).score, 0);
+  assert.equal(T.grade(q, [...q.answer, 1]).score, 0);
+});
+
+test("fill in the blank: accepted variants pass, others go to Claude unless strict", () => {
+  const q = Q.fill_blank;
+  assert.equal(T.grade(q, ["  Plasma   Membrane. "]).score, 1);
+  const g = T.grade(q, ["cell membrain"]);
+  assert.equal(g.score, null);
+  assert.ok(g.needs_review);
+  assert.equal(T.grade({ ...q, strict: true }, ["cell membrain"]).score, 0);
+});
+
+test("partial credit for matching, classify, ordering and inline choice", () => {
+  assert.equal(T.grade(Q.matching, Q.matching.answer).score, 1);
+  const m = [...Q.matching.answer]; m[0] = 3;
+  assert.ok(Math.abs(T.grade(Q.matching, m).score - 2 / 3) < 1e-9);
+  const c = Q.classify.items.map(i => i.category); c[1] = 0;
+  assert.ok(Math.abs(T.grade(Q.classify, c).score - 2 / 3) < 1e-9);
+  assert.equal(T.grade(Q.ordering, [0, 1, 2, 3]).score, 1);
+  assert.equal(T.grade(Q.ordering, [1, 0, 2, 3]).score, 0.5);
+  assert.equal(T.grade(Q.inline_choice, [0, 0]).score, 0.5);
+});
+
+test("numeric accepts commas, fractions, units and tolerance", () => {
+  const q = { type: "numeric", answer: 1200, tolerance: 0 };
+  assert.equal(T.grade(q, "1,200").score, 1);
+  assert.equal(T.grade(q, "1200 mph").score, 1);
+  assert.equal(T.grade({ type: "numeric", answer: 0.75 }, "3/4").score, 1);
+  assert.equal(T.grade({ type: "numeric", answer: 9.8, tolerance: 0.1 }, "9.75").score, 1);
+  assert.equal(T.grade(q, "abc").score, 0);
+});
+
+test("two-part needs both parts", () => {
+  const q = Q.two_part;
+  assert.equal(T.grade(q, { a: q.part_a.answer, b: q.part_b.answer }).score, 1);
+  const g = T.grade(q, { a: q.part_a.answer, b: (q.part_b.answer + 1) % 4 });
+  assert.equal(g.score, 0);
+  assert.deepEqual(g.parts, { a: true, b: false });
+});
+
+test("short answer always goes to Claude", () => {
+  assert.ok(T.grade(Q.short_answer, "some answer").needs_review);
+});
+
+test("shuffled is deterministic and never the original order", () => {
+  for (const n of [2, 3, 4, 7]) {
+    const a = T.shuffled(n, "seed-" + n);
+    assert.deepEqual(a, T.shuffled(n, "seed-" + n));
+    assert.deepEqual([...a].sort(), [...Array(n).keys()]);
+    assert.ok(a.some((v, i) => v !== i));
+  }
+});
+
+test("totals merge page scores with Claude's grading", () => {
+  const r = {
+    quiz: { questions: [{ id: "a" }, { id: "b", points: 2 }, { id: "c" }] },
+    results: { items: [{ id: "a", score: 1 }, { id: "b", score: 0.5 }, { id: "c", needs_review: true, score: null }] },
+    grading: null,
+  };
+  assert.equal(T.isComplete(r), false);
+  r.grading = { questions: { c: { score: 1, feedback: "ok" } } };
+  assert.equal(T.isComplete(r), true);
+  assert.deepEqual(T.totals(r), { earned: 3, possible: 4, percent: 75 });
+});
+
+test("answer and response text exist for every type", () => {
+  for (const q of quiz.questions) {
+    assert.ok(T.asText(T.answerText(q)).length > 0, q.type);
+    assert.ok(T.asText(T.responseText(q, null)).length > 0, q.type);
+  }
+});
+
+test("letter grades", () => {
+  assert.deepEqual([95, 85, 75, 65, 10].map(T.letterGrade), ["A", "B", "C", "D", "F"]);
+});

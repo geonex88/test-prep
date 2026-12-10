@@ -1,0 +1,24 @@
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Python scripts and server
+        run: python -m unittest discover -s tests -v
+      - name: Quiz engine
+        run: node --test tests/*.test.mjs
+      - name: Example quiz validates
+        run: python skills/test-prep/scripts/validate_quiz.py skills/test-prep/assets/example/round-1/quiz.json
