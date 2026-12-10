@@ -195,32 +195,6 @@ class ServerAndStatusTests(TempSession):
 
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
-class ExportTests(TempSession):
-    """The teacher exports are built in the browser (assets/exports.js); check the files are valid."""
-
-    def build(self):
-        js = (f"const X=require({json.dumps(str(ROOT / 'skills/test-prep/assets/exports.js'))});"
-              f"const q=require({json.dumps(str(EXAMPLE / 'round-1/quiz.json'))});const fs=require('fs');"
-              f"fs.writeFileSync({json.dumps(str(self.tmp / 'q.zip'))}, X.toQTI(q).bytes);"
-              f"fs.writeFileSync({json.dumps(str(self.tmp / 'k.xlsx'))}, X.toKahoot(q).bytes);")
-        subprocess.run(["node", "-e", js], check=True)
-
-    def test_qti_and_kahoot_files_are_valid_zips_of_xml(self):
-        import zipfile
-        from xml.dom import minidom
-        self.build()
-        for name in ("q.zip", "k.xlsx"):
-            with zipfile.ZipFile(self.tmp / name) as z:
-                self.assertIsNone(z.testzip())
-                for n in z.namelist():
-                    minidom.parseString(z.read(n))  # raises if not well-formed
-        with zipfile.ZipFile(self.tmp / "q.zip") as z:
-            self.assertIn("imsmanifest.xml", z.namelist())
-            xml = next(z.read(n).decode() for n in z.namelist() if n != "imsmanifest.xml")
-            self.assertIn("multiple_choice_question", xml)
-            self.assertIn("matching_question", xml)
-
 
 if __name__ == "__main__":
     unittest.main()

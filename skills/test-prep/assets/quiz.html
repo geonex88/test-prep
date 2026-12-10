@@ -799,8 +799,6 @@ function openTeacherTools(r){
   fill(panel,
     h("div",{class:"qhead"}, h("b",{},"Teacher tools"), h("button",{type:"button",class:"small",onclick:()=>panel.remove(),"aria-label":"Close teacher tools"},"✕")),
     btn("Print versions A and B", "Same questions in a different order, with shuffled answer choices. Each version gets its own key.", ()=>printVersions(r)),
-    btn("Canvas / Schoology / Blackboard (.zip)", "A QTI 1.2 package. In Canvas: Settings → Import Course Content → QTI .zip file (Classic Quizzes).", ()=>{ const o=TPX.toQTI(quiz); download(o.name,o.bytes,"application/zip"); report("QTI", o); }),
-    btn("Kahoot (.xlsx)", "Multiple choice and true/false only. In Kahoot: Create → Add question → Import spreadsheet.", ()=>{ const o=TPX.toKahoot(quiz); download(o.name,o.bytes,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); report("Kahoot", o); }),
     btn("Google Forms (script)", "Downloads a short script and copies it. Paste it at script.google.com and press Run: it builds a self-grading quiz form.", async ()=>{ const o=TPX.toGoogleForms(quiz); download(o.name,o.text,"text/plain"); let copied=false; try{ await navigator.clipboard.writeText(o.text); copied=true; }catch(e){} report("Google Forms", o, copied?"Script copied to the clipboard.":""); }),
     note);
   document.body.append(panel);

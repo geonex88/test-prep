@@ -29,14 +29,14 @@ courses, and certification or license exams.
 | For students | For parents | For teachers |
 |---|---|---|
 | **Flashcards** of everything you missed or guessed | **Parent summary**: a one-page report with strong areas, what to practice and how to help at home | **Teacher tools**: printed A and B versions with separate keys |
-| **Study sheet** to print, grouped by topic | **Print results** | Export to **Canvas, Schoology or Blackboard** (QTI .zip) |
-| **Review what's due** for a short spaced-review quiz | | Export to **Kahoot** (.xlsx) |
-| **Aa** settings: bigger text, an easy-to-read font, extra spacing, high contrast, read-aloud, extended time (1.5× or 2×) | | **Google Forms**: a script that builds a self-grading quiz form |
-| **Export CSV** | | **Print test** with or without an answer key |
+| **Study sheet** to print, grouped by topic | **Print results** | **Google Forms**: a script that builds a self-grading quiz form |
+| **Review what's due** for a short spaced-review quiz | | **Print test** with or without an answer key |
+| **Aa** settings: bigger text, an easy-to-read font, extra spacing, high contrast, read-aloud, extended time (1.5× or 2×) | | |
+| **Export CSV** | | |
 
 <p align="center">
 <img src="docs/images/flashcards.png" alt="Flashcard of a missed question" width="420">
-<img src="docs/images/teacher-tools.png" alt="Teacher tools panel with A/B versions and exports" width="300">
+<img src="docs/images/teacher-tools.png" alt="Teacher tools panel with A/B versions and Google Forms" width="300">
 </p>
 
 ## Install
@@ -67,7 +67,7 @@ Just ask, for example:
 - "Help me study for my 8th grade US History test on the Constitution. I'm in Virginia."
 - "Make me a 20-question quiz on cell organelles and membrane transport for 9th grade biology in Texas." (and attach a photo of the review sheet)
 - "I have an AP Chem unit test on stoichiometry Friday. Can you build me a practice test?"
-- "I'm a 4th grade teacher in Florida. Make a 15-question fractions quiz I can put in Canvas."
+- "I'm a 4th grade teacher in Florida. Make a printable 15-question fractions quiz with an answer key."
 - "Quiz me for my CompTIA A+ Core 1 exam on networking."
 
 Sessions are saved under `~/test-prep/`, one folder per test, with every
@@ -93,7 +93,7 @@ skills/test-prep/
 └── assets/
     ├── quiz.html                 # the quiz page
     ├── engine.js                 # grading, scoring and mastery (shared, tested)
-    ├── exports.js                # A/B versions, QTI, Kahoot, Google Forms
+    ├── exports.js                # A/B versions and Google Forms
     ├── katex/, fonts/            # bundled math rendering and readable font, so it works offline
     └── example/                  # a sample session
 ```

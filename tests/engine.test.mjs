@@ -152,12 +152,10 @@ test("A/B version keeps answers pointing at the same choice text", () => {
   assert.notDeepEqual(b.questions.map(q => q.id), X.variant(quiz, "A").questions.map(q => q.id));
 });
 
-test("exports cover the example quiz", () => {
-  const qti = X.toQTI(quiz), k = X.toKahoot(quiz), g = X.toGoogleForms(quiz);
-  assert.ok(qti.bytes[0] === 0x50 && qti.bytes[1] === 0x4b, "zip signature");
-  assert.ok(qti.count >= 10, "most question types become QTI items");
-  assert.ok(k.count >= 2 && k.skipped.length > 0);
+test("Google Forms script covers the example quiz", () => {
+  const g = X.toGoogleForms(quiz);
   assert.match(g.text, /setIsQuiz\(true\)/);
+  assert.ok(g.count >= 10);
   new Function(g.text);  // the Apps Script must at least parse as JavaScript
   assert.equal(X.ordinal(1) + X.ordinal(2) + X.ordinal(3) + X.ordinal(11) + X.ordinal(22), "1st2nd3rd11th22nd");
 });
