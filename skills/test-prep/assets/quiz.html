@@ -48,6 +48,9 @@ table.data th{background:var(--soft)}
 .speak{border:0;background:transparent;padding:2px 6px;font-size:1.05rem;line-height:1}
 .speak[aria-pressed=true]{color:var(--accent)}
 .prefs{position:fixed;right:16px;top:16px;z-index:60;width:min(340px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 16px 50px rgba(0,0,0,.25)}
+.prefs.teacher{width:min(420px,calc(100% - 32px))}
+.tt-row{margin:12px 0}
+.tt-row button{width:100%;text-align:left}
 .prefs .row{justify-content:space-between}
 main{max-width:820px;margin:0 auto;padding:28px 18px 120px}
 h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
@@ -149,6 +152,7 @@ ul.plain{margin:4px 0;padding-left:1.2em}
 <main id="app"><p class="sub"><span class="spinner"></span>Loading…</p></main>
 <div id="print"></div>
 <script src="engine.js"></script>
+<script src="/assets/exports.js"></script>
 <script>
 "use strict";
 const S = { state:null, round:null, answers:{}, conf:{}, startedAt:null, timerEnd:null, timerId:null,
@@ -428,6 +432,7 @@ function renderQuiz(r){
     h("div",{class:"sticky"}, h("div",{class:"toolbar"},
       h("span",{id:"progress"}), h("span",{style:"flex:1"}), timerBox,
       h("button",{type:"button",onclick:openPrefs,"aria-label":"Display and reading settings"},"Aa"),
+      h("button",{type:"button",onclick:()=>openTeacherTools(r)},"Teacher tools"),
       h("button",{type:"button",onclick:()=>printQuiz(r,false)},"Print test"),
       h("button",{type:"button",onclick:()=>printQuiz(r,true)},"Print with answer key"))),
     quiz.instructions ? h("div",{class:"card"},quiz.instructions) : null,
@@ -545,7 +550,8 @@ function renderResults(r){
       h("button",{type:"button",onclick:()=>printStudySheet(r)},"Study sheet"),
       h("button",{type:"button",onclick:()=>printResults(r)},"Print results"),
       h("button",{type:"button",onclick:()=>exportCSV(r)},"Export CSV"),
-      h("button",{type:"button",onclick:()=>printQuiz(r,true)},"Print test + key")),
+      h("button",{type:"button",onclick:()=>printQuiz(r,true)},"Print test + key"),
+      h("button",{type:"button",onclick:()=>openTeacherTools(r)},"Teacher tools")),
     list,
     isLatest ? h("div",{class:"card",id:"nextbox"},
       h("h2",{},"Keep practicing"),
@@ -710,19 +716,54 @@ function keyRow(q,i){
   return h("tr",{}, h("td",{},String(i+1)), h("td",{},a), h("td",{},q.explanation||""));
 }
 function doPrint(nodes){ const p=document.getElementById("print"); fill(p, ...nodes); renderMath(p); window.print(); }
-function printQuiz(r, withKey){
-  const sess=S.state.session||{}, quiz=r.quiz;
-  const nodes=[h("h1",{}, quiz.title||sess.title||"Practice test"),
+function testNodes(r, quiz, version){
+  const sess=S.state.session||{};
+  return [h("h1",{}, (quiz.title||sess.title||"Practice test")+(version?" · Version "+version:"")),
     h("p",{}, [sess.course, sess.grade_label||sess.level, sess.state, "Round "+r.round].filter(Boolean).join(" · ")),
     h("p",{},"Name: ________________________    Date: ____________    Score: ______ / "+quiz.questions.length),
     quiz.instructions ? h("p",{},quiz.instructions) : null,
     printPassages(quiz),
     quiz.questions.map((q,i)=>printBlock(q,i,true))];
-  if (withKey) nodes.push(h("div",{class:"key"}, h("h1",{},"Answer key"),
+}
+function keyNodes(quiz, version, withSources){
+  return h("div",{class:"key"}, h("h1",{},"Answer key"+(version?" · Version "+version:"")),
     h("table",{}, h("tr",{},h("th",{},"#"),h("th",{},"Answer"),h("th",{},"Why")), quiz.questions.map(keyRow)),
-    h("h2",{style:"margin-top:14pt"},"Sources"),
-    h("ul",{}, [...new Map(quiz.questions.flatMap(sourcesOf).map(s=>[s.url||s.title,s])).values()].map(s=>h("li",{}, s.title+(s.url?" — "+s.url:""))))));
+    withSources ? [h("h2",{style:"margin-top:14pt"},"Sources"),
+      h("ul",{}, [...new Map(quiz.questions.flatMap(sourcesOf).map(s=>[s.url||s.title,s])).values()].map(s=>h("li",{}, s.title+(s.url?" — "+s.url:""))))] : null);
+}
+function printQuiz(r, withKey){
+  const nodes = testNodes(r, r.quiz);
+  if (withKey) nodes.push(keyNodes(r.quiz, null, true));
   doPrint(nodes.flat());
+}
+function printVersions(r){
+  // Same questions, different question and choice order: hard to copy from a neighbor.
+  const A = TPX.variant(r.quiz, "A"), B = TPX.variant(r.quiz, "B");
+  doPrint([testNodes(r, A, "A"), h("div",{class:"key"}), testNodes(r, B, "B"), keyNodes(A, "A", false), keyNodes(B, "B", true)].flat(3).filter(Boolean));
+}
+function download(name, data, type){
+  const a = h("a",{href:URL.createObjectURL(new Blob([data],{type})), download:name});
+  document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function openTeacherTools(r){
+  const old = document.querySelector(".prefs"); if (old) old.remove();
+  const panel = h("div",{class:"prefs teacher",role:"dialog","aria-label":"Teacher tools"});
+  const note = h("div",{class:"hint","aria-live":"polite",style:"margin:10px 0 0"});
+  const report = (what, out, extra) => fill(note, `${what}: ${out.count} question${out.count===1?"":"s"} exported.`,
+    out.skipped.length ? " Left out "+out.skipped.length+": "+Object.entries(out.skipped.reduce((g,x)=>{ const k=x.why||(x.type.replace("_"," ")+" questions can't be exported"); (g[k]=g[k]||[]).push("#"+x.n); return g; },{}))
+      .map(([why,ns])=>ns.join(", ")+" ("+why+")").join("; ")+"." : "", extra ? " "+extra : "");
+  const quiz = r.quiz;
+  const btn = (label, desc, fn) => h("div",{class:"tt-row"}, h("button",{type:"button",onclick:fn},label), h("div",{class:"hint",style:"margin:2px 0 0"},desc));
+  fill(panel,
+    h("div",{class:"qhead"}, h("b",{},"Teacher tools"), h("button",{type:"button",class:"small",onclick:()=>panel.remove(),"aria-label":"Close teacher tools"},"✕")),
+    btn("Print versions A and B", "Same questions in a different order, with shuffled answer choices. Each version gets its own key.", ()=>printVersions(r)),
+    btn("Canvas / Schoology / Blackboard (.zip)", "A QTI 1.2 package. In Canvas: Settings → Import Course Content → QTI .zip file (Classic Quizzes).", ()=>{ const o=TPX.toQTI(quiz); download(o.name,o.bytes,"application/zip"); report("QTI", o); }),
+    btn("Kahoot (.xlsx)", "Multiple choice and true/false only. In Kahoot: Create → Add question → Import spreadsheet.", ()=>{ const o=TPX.toKahoot(quiz); download(o.name,o.bytes,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); report("Kahoot", o); }),
+    btn("Google Forms (script)", "Downloads a short script and copies it. Paste it at script.google.com and press Run: it builds a self-grading quiz form.", async ()=>{ const o=TPX.toGoogleForms(quiz); download(o.name,o.text,"text/plain"); let copied=false; try{ await navigator.clipboard.writeText(o.text); copied=true; }catch(e){} report("Google Forms", o, copied?"Script copied to the clipboard.":""); }),
+    note);
+  document.body.append(panel);
+  panel.querySelector("button").focus();
+  panel.addEventListener("keydown", e=>{ if (e.key==="Escape") panel.remove(); });
 }
 function printResults(r){
   const sess=S.state.session||{}, t=totals(r);

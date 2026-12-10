@@ -138,3 +138,26 @@ test("mastery matches the shared vectors (also checked in Python)", () => {
   for (const k of v.expected_missing) assert.ok(!by[k], k);
   assert.equal(by.B.due, Date.parse("2026-01-03T15:00:00Z") + 2 * 86400000);
 });
+
+const X = require("../skills/test-prep/assets/exports.js");
+
+test("A/B version keeps answers pointing at the same choice text", () => {
+  const b = X.variant(quiz, "B");
+  assert.equal(b.questions.length, quiz.questions.length);
+  for (const q of b.questions) {
+    const orig = quiz.questions.find(o => o.id === q.id);
+    if (q.type === "mc") assert.equal(q.choices[q.answer], orig.choices[orig.answer]);
+    if (q.type === "multi_select") assert.deepEqual(q.answer.map(i => q.choices[i]).sort(), orig.answer.map(i => orig.choices[i]).sort());
+  }
+  assert.notDeepEqual(b.questions.map(q => q.id), X.variant(quiz, "A").questions.map(q => q.id));
+});
+
+test("exports cover the example quiz", () => {
+  const qti = X.toQTI(quiz), k = X.toKahoot(quiz), g = X.toGoogleForms(quiz);
+  assert.ok(qti.bytes[0] === 0x50 && qti.bytes[1] === 0x4b, "zip signature");
+  assert.ok(qti.count >= 10, "most question types become QTI items");
+  assert.ok(k.count >= 2 && k.skipped.length > 0);
+  assert.match(g.text, /setIsQuiz\(true\)/);
+  new Function(g.text);  // the Apps Script must at least parse as JavaScript
+  assert.equal(X.ordinal(1) + X.ordinal(2) + X.ordinal(3) + X.ordinal(11) + X.ordinal(22), "1st2nd3rd11th22nd");
+});

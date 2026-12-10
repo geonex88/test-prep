@@ -197,4 +197,5 @@ function mastery(roundList, now){
 const TP = { L, seeded, shuffled, norm, isBlank, sameSet, parseNum, pct, letterGrade, fmtTime, sourcesOf,
   finalItems, isComplete, totals, grade, choiceText, answerText, responseText, asText, typeLabel,
   verdictOf, whyMissed, suggestCount, csvCell, confidenceBucket, BUCKET_LABEL, isWeak, BOX_DAYS, mastery };
+if (typeof window !== "undefined") window.TP = TP;
 if (typeof module !== "undefined" && module.exports) module.exports = TP;

@@ -18,7 +18,8 @@ The pieces:
 - `scripts/validate_quiz.py`: checks a quiz and mixes up the topic order (`--fix-order`)
 - `scripts/diagram_preview.py`: draws a diagram question's numbered spots on its image so you can check them
 - `scripts/progress.py`: readiness per topic and spaced-review due list across all sessions of a course
-- `assets/quiz.html`: the quiz page (all question types, timer, grading, explanations, progress chart, print and CSV export)
+- `assets/quiz.html`: the quiz page (all question types, timer, grading, explanations, confidence ratings, readiness meter, study sheet, flashcards, display and read-aloud settings, print and CSV export)
+- `assets/exports.js`: the page's **Teacher tools** button: printed A/B versions with their own keys, a QTI .zip for Canvas/Schoology/Blackboard, a Kahoot spreadsheet, and a Google Forms script
 - `references/question-formats.md`: quiz.json layout and every question type. **Read before writing questions.**
 - `references/sources.md`: trusted US sources by subject. **Read before researching.**
 - `references/rewording.md`: how to write round 2+. **Read before writing a follow-up round.**
@@ -49,7 +50,10 @@ otherwise a short numbered list:
 7. **Timer** (optional): practice under time pressure, and how many minutes.
 
 If the person is a teacher or parent building a quiz for someone else, say
-that the page can print the test with or without an answer key.
+that the page can print the test with or without an answer key. Teachers and parents: point out the **Teacher tools** button (A/B
+versions, Canvas/Schoology/Blackboard, Kahoot, Google Forms). Kahoot only
+takes multiple choice and true/false, so pick those formats if they plan to
+use it.
 
 If you're running without a person to answer (a scripted run, or "just make
 it"), choose sensible defaults, list them in your reply, and carry on.
