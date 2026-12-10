@@ -7,7 +7,12 @@
     {
       "name": "test-prep",
       "source": "./",
-      "description": "Practice tests and quizzes for US students, built from trusted sources, taken and graded in your browser."
+      "description": "Practice tests and quizzes for US students, built from trusted sources, taken and graded in your browser with a local helper (Claude Code)."
+    },
+    {
+      "name": "test-prep-easy",
+      "source": "./plugins/test-prep-easy",
+      "description": "The no-install version: the quiz arrives as one interactive page in the chat (Claude.ai and the Claude apps)."
     }
   ],
   "description": "Practice tests and quizzes for US students, built from trusted sources."

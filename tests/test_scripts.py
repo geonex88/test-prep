@@ -211,3 +211,48 @@ class MasteryParityTests(unittest.TestCase):
         for k in v["expected_missing"]:
             self.assertNotIn(k, by)
         self.assertEqual(by["B"]["due"], progress._ms("2026-01-03T15:00:00Z") + 2 * 86400000)
+
+
+class StandaloneTests(TempSession):
+    """build_artifact.py packs a session into one page; import_note.py reads the note the page makes."""
+
+    def test_build_embeds_quiz_and_inlines_scripts(self):
+        sess = self.copy(EXAMPLE)
+        out = self.tmp / "out.html"
+        p = subprocess.run([sys.executable, str(SCRIPTS / "build_artifact.py"), "--session", str(sess), "--out", str(out)],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        html = out.read_text(encoding="utf-8")
+        self.assertIn('id="tp-data"', html)
+        self.assertNotIn('src="engine.js"', html)
+        self.assertNotIn("/assets/exports.js", html)
+        self.assertNotIn("/assets/katex", html)
+        import re
+        blob = re.search(r'<script type="application/json" id="tp-data">(.*?)</script>', html, re.S).group(1)
+        data = json.loads(blob)
+        self.assertEqual(len(data["rounds"]), 1)
+        self.assertEqual(data["rounds"][0]["quiz"]["questions"][0]["id"],
+                         json.loads((sess / "round-1" / "quiz.json").read_text())["questions"][0]["id"])
+
+    def test_import_note_writes_results_and_request(self):
+        sess = self.copy(EXAMPLE)
+        quiz = json.loads((sess / "round-1" / "quiz.json").read_text())
+        items = [{"id": q["id"], "score": 1 if i % 2 else 0, "confidence": "sure", "answer": "x"}
+                 for i, q in enumerate(quiz["questions"])]
+        note = self.tmp / "note.txt"
+        note.write_text("Please make my next test-prep round.\nQuestions: 8\n\n" +
+                        json.dumps({"test_prep": "next_round", "after_round": 1, "count": 8, "items": items}))
+        p = subprocess.run([sys.executable, str(SCRIPTS / "import_note.py"), "--session", str(sess), "--note", str(note)],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        summary = json.loads(p.stdout)
+        self.assertEqual(summary["phase"], "next_requested")
+        self.assertEqual(summary["requested_count"], 8)
+        self.assertTrue(summary["missed"])
+
+
+class SyncTests(unittest.TestCase):
+    def test_easy_plugin_copies_are_current(self):
+        p = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_easy.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout)
+

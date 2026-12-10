@@ -39,6 +39,21 @@ courses, and certification or license exams.
 <img src="docs/images/teacher-tools.png" alt="Teacher tools panel with A/B versions and Google Forms" width="300">
 </p>
 
+## Two versions
+
+| | **test-prep** | **test-prep-easy** |
+|---|---|---|
+| Where | Claude Code (terminal, desktop Code tab, IDE) | Claude.ai and the Claude apps |
+| Install | a plugin, plus Python on your computer | nothing |
+| The quiz | opens in your browser from a small local helper | arrives as one interactive page in the chat |
+| Written answers | graded by Claude | you compare yours with a model answer |
+| Next round | one button | copy a note from the page into the chat |
+
+Both write the same fact-checked questions and have the same page: every
+question type, flashcards, study sheet, parent summary, teacher tools,
+readiness meter and accessibility settings. Install one or the other, not
+both. The easy version lives in [`plugins/test-prep-easy`](plugins/test-prep-easy).
+
 ## Install
 
 You need [Claude Code](https://claude.com/claude-code) (including the Code tab of the Claude desktop app), Python 3.9+, and a web browser.
@@ -58,7 +73,7 @@ mkdir -p ~/.claude/skills
 cp -R test-prep/skills/test-prep ~/.claude/skills/
 ```
 
-**Claude.ai:** you can upload `skills/test-prep` (zipped) under Settings → Capabilities → Skills. Claude.ai can write the questions, but the interactive quiz page needs a local machine with Python, so the full loop works best in Claude Code.
+**Claude.ai and the Claude apps:** use the no-install version. Zip `plugins/test-prep-easy/skills/test-prep-easy` and upload it under Settings → Capabilities → Skills, with "Create and edit files" turned on.
 
 ## Use it
 
@@ -89,13 +104,17 @@ skills/test-prep/
 │   ├── status.py                 # tells Claude when to grade or write the next round
 │   ├── validate_quiz.py          # checks each quiz and mixes the topic order
 │   ├── progress.py               # readiness per topic and spaced-review schedule
-│   └── diagram_preview.py        # draws diagram spots so Claude can check them
+│   ├── diagram_preview.py        # draws diagram spots so Claude can check them
+│   ├── build_artifact.py         # packs a session into one self-contained quiz page
+│   └── import_note.py            # reads the note a student pastes back from that page
 └── assets/
     ├── quiz.html                 # the quiz page
     ├── engine.js                 # grading, scoring and mastery (shared, tested)
     ├── exports.js                # A/B versions and Google Forms
     ├── katex/, fonts/            # bundled math rendering and readable font, so it works offline
     └── example/                  # a sample session
+
+plugins/test-prep-easy/           # the no-install version (same files, a different SKILL.md)
 ```
 
 Try the sample without Claude:

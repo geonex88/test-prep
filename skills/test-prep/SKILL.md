@@ -17,6 +17,7 @@ The pieces:
 - `scripts/status.py`: tells you what the student is doing and what you need to do next (`--wait` blocks until then)
 - `scripts/validate_quiz.py`: checks a quiz and mixes up the topic order (`--fix-order`)
 - `scripts/diagram_preview.py`: draws a diagram question's numbered spots on its image so you can check them
+- `scripts/build_artifact.py`: packs the session into one self-contained HTML file that works with no server (for sharing by email or a learning site)
 - `scripts/progress.py`: readiness per topic and spaced-review due list across all sessions of a course
 - `assets/quiz.html`: the quiz page (all question types, timer, grading, explanations, confidence ratings, readiness meter, study sheet, flashcards, display and read-aloud settings, print and CSV export)
 - `assets/exports.js`: the page's **Teacher tools** button: printed A/B versions with their own keys, and a Google Forms script
@@ -205,10 +206,16 @@ Tell them where the session folder is: every round's questions, answers and
 grades stay there, and the page can reopen later with the same command from
 step 5.
 
+To share a quiz as a single file (a teacher emailing it or posting it on a
+class site), run `python3 SKILL_DIR/scripts/build_artifact.py --session
+<session> --out <file>.html`. That file runs on its own in any browser:
+students check their own written answers, and "Make round N" gives them a
+note to paste to Claude.
+
 ## Edge cases
 
 - **Topic too broad** ("all of biology"): ask which unit or chapter, or offer to start with the review sheet's topics.
 - **No reliable source for a topic** (very local or new material): tell the user and use their material as the source (`"type": "student_material"`), checking what you can.
-- **Math with symbols**: write expressions in plain text the student can read (`x^2 + 3x = 10`, `sqrt(16)`, `3/4`). Prefer `numeric` answers for computed results.
+- **Math with symbols**: write LaTeX between `\(` and `\)` (see "Math, tables and data" in `references/question-formats.md`); the page renders it. Plain text in drop-down options. Prefer `numeric` answers for computed results.
 - **The student wants to quit mid-round**: answers are saved in the browser; they can reopen the page later and keep going.
 - **Port in use or page won't load**: rerun the step-5 command; it reuses a running server or picks a free port. The log is `<session>/.server.log`.

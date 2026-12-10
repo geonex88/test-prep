@@ -1,0 +1,23 @@
+{
+  "name": "test-prep-easy",
+  "version": "0.2.0",
+  "description": "Practice tests and quizzes for US students from trusted, cited sources, as one interactive quiz page right in the chat. Nothing to install. Grades you, explains every miss, and builds a reworded next round on what you got wrong.",
+  "license": "MIT",
+  "keywords": [
+    "education",
+    "quiz",
+    "test-prep",
+    "study",
+    "k-12",
+    "college",
+    "teachers",
+    "parents",
+    "no-install"
+  ],
+  "author": {
+    "name": "geonex88",
+    "url": "https://github.com/geonex88"
+  },
+  "homepage": "https://github.com/geonex88/test-prep",
+  "repository": "https://github.com/geonex88/test-prep"
+}

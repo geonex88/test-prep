@@ -237,7 +237,7 @@ function diagramFigure(q, answers){
   const img = q.image || {};
   return h("figure",{class:"diagram"},
     h("div",{class:"diagram-box"},
-      h("img",{src:"/"+String(img.src||"").replace(/^\/+/,""), alt:img.alt||"Diagram"}),
+      h("img",{src:(EMBED && EMBED.media && EMBED.media[img.src]) || "/"+String(img.src||"").replace(/^\/+/,""), alt:img.alt||"Diagram"}),
       q.markers.map((m,i)=>h("span",{class:"pin",style:`left:${m.x}%;top:${m.y}%`,"aria-hidden":"true"},
         String(i+1), answers ? h("span",{class:"pin-label"}, answers[i]) : null))),
     (img.credit||img.url) ? h("figcaption",{}, "Image: ", img.url ? h("a",{href:img.url,target:"_blank",rel:"noopener"}, img.credit||img.url) : img.credit) : null);
@@ -299,7 +299,40 @@ function h(tag, attrs, ...kids){
 }
 const app = () => document.getElementById("app");
 function fill(el, ...kids){ el.replaceChildren(...kids.flat(Infinity).filter(k=>k!=null && k!==false).map(k=>k instanceof Node?k:document.createTextNode(String(k)))); return el; }
+/* ---------- standalone mode (one self-contained file, e.g. a Claude.ai artifact) ----------
+   build_artifact.py embeds the session in <script id="tp-data">. There is no helper server:
+   results stay in the page (and in artifact storage when available), written answers are
+   checked by the student, and the next round is requested by pasting a note into the chat. */
+const EMBED = (()=>{ const el = document.getElementById("tp-data"); try { return el ? JSON.parse(el.textContent) : null; } catch(e){ return null; } })();
+const STANDALONE = !!EMBED;
+const SA = { results:{}, grading:{}, next:null };
+const saKey = () => "tp-sa:"+((EMBED&&EMBED.session&&(EMBED.session.id||EMBED.session.title))||"quiz");
+async function saLoad(){
+  let raw = null;
+  try { if (window.storage && window.storage.get) { const v = await window.storage.get(saKey()); raw = v && typeof v === "object" ? v.value : v; } } catch(e){}
+  if (!raw) try { raw = localStorage.getItem(saKey()); } catch(e){}
+  try { if (raw) Object.assign(SA, JSON.parse(raw), {next:null}); } catch(e){}
+}
+async function saSave(){
+  const raw = JSON.stringify({results:SA.results, grading:SA.grading});
+  try { if (window.storage && window.storage.set) await window.storage.set(saKey(), raw); } catch(e){}
+  try { localStorage.setItem(saKey(), raw); } catch(e){}
+}
+function saRounds(){
+  return (EMBED.rounds||[]).map(r => Object.assign({}, r, {
+    results: r.results || SA.results[r.round] || null,
+    grading: r.grading || SA.grading[r.round] || null }));
+}
+async function saApi(path, body){
+  if (path === "/api/state") return {session: EMBED.session||{}, rounds: saRounds(), next_request: SA.next};
+  if (path === "/api/progress") return {course: (EMBED.session||{}).course, rounds: (EMBED.history||[]).concat(saRounds())};
+  if (path === "/api/results") { SA.results[body.round] = body; await saSave(); return {ok:true}; }
+  if (path === "/api/grade") { SA.grading[body.round] = {questions: body.questions}; await saSave(); return {ok:true}; }
+  if (path === "/api/next") { SA.next = body; return {ok:true}; }
+  throw new Error("not available in this version");
+}
 async function api(path, body){
+  if (STANDALONE) return saApi(path, body);
   const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
   const j = await r.json().catch(()=>({}));
   if (!r.ok) throw new Error(j.error || ("HTTP "+r.status));
@@ -556,7 +589,8 @@ function renderResults(r){
     list,
     isLatest ? h("div",{class:"card",id:"nextbox"},
       h("h2",{},"Keep practicing"),
-      waitingNext ? h("p",{},h("span",{class:"spinner"}),`Claude is writing round ${r.round+1}. This usually takes a minute or two and the page will switch by itself. If nothing happens, go back to Claude and say “next round.”`)
+      waitingNext && STANDALONE ? copyBox(nextNote(r, nr))
+      : waitingNext ? h("p",{},h("span",{class:"spinner"}),`Claude is writing round ${r.round+1}. This usually takes a minute or two and the page will switch by itself. If nothing happens, go back to Claude and say “next round.”`)
       : [h("p",{}, weak.length
           ? `Round ${r.round+1} will ask about the ${weak.length} question${weak.length>1?"s":""} you missed${weak.length>missed.length?" or guessed":""} in new ways, so you have to really know the idea, not just remember the wording. It mixes in a few you got right to make sure they stick.`
           : `Round ${r.round+1} will ask about the same ideas in new ways to check that you really know them.`),
@@ -565,8 +599,8 @@ function renderResults(r){
              try{ await api("/api/next",{after_round:r.round,count:Math.max(1,Math.min(200,+countInp.value||n))}); await refresh(true); }
              catch(err){ e.target.disabled=false; alert("Could not reach the helper: "+err.message); }}}, `Make round ${r.round+1}`))]) : null);
   drawList(); renderMath(app());
-  if (waitingNext) startPolling();
-  else if (isLatest) loadMastery(r);
+  if (waitingNext && !STANDALONE) startPolling();
+  else if (isLatest && !waitingNext) loadMastery(r);
 }
 
 /* ---------- study sheet & flashcards ---------- */
@@ -825,6 +859,50 @@ function exportCSV(r){
   const a=h("a",{href:URL.createObjectURL(blob),download:`test-prep-round-${r.round}-results.csv`}); document.body.append(a); a.click(); a.remove();
 }
 
+/* Standalone: the student compares each written answer with the model answer. */
+function renderSelfCheck(r){
+  const qs = Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
+  const todo = r.results.items.filter(it=>it.needs_review);
+  const marks = {};
+  const done = h("button",{class:"primary",type:"button",disabled:true,onclick:async ()=>{
+    const questions = {};
+    for (const it of todo) questions[it.id] = {score: marks[it.id], feedback: "You checked this answer yourself against the model answer."};
+    await api("/api/grade", {round:r.round, questions}); window.scrollTo(0,0); await refresh(true); }}, "See my results");
+  const card = (it) => { const q = qs[it.id]; const key = q.model_answer || (q.answers||[])[0] || asText(answerText(q));
+    const row = h("div",{class:"toolbar",style:"margin-top:10px"});
+    const draw = () => fill(row, [["Got it",1],["Partly",0.5],["Missed it",0]].map(([t,v])=>h("button",{type:"button","aria-pressed":String(marks[it.id]===v),class:marks[it.id]===v?"primary":"",onclick:()=>{marks[it.id]=v; draw(); done.disabled = todo.some(x=>marks[x.id]==null);}},t)));
+    draw();
+    return h("div",{class:"card"},
+      h("p",{class:"prompt"}, promptText(q)),
+      h("div",{class:"sub",style:"margin:0"},"Your answer"), h("p",{}, responseText(q,it.response) || "(blank)"),
+      h("div",{class:"sub",style:"margin:0"},"Model answer"), h("p",{}, key),
+      (q.rubric||q.key_points||[]).length ? [h("div",{class:"sub",style:"margin:0"},"A full answer includes"), h("ul",{}, (q.rubric||q.key_points).map(k=>h("li",{}, typeof k==="string"?k:(k.point||k.text||JSON.stringify(k)))))] : null,
+      row); };
+  fill(app(), h("h1",{},"Check your written answers"),
+    h("p",{class:"sub"}, `${todo.length} answer${todo.length>1?"s":""} need${todo.length>1?"":"s"} a person to check. Compare yours with the model answer and be honest: it's how you find what to practice.`),
+    todo.map(card), done);
+  renderMath(app());
+}
+function nextNote(r, req){
+  const items = finalItems(r), qs = Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
+  const missed = items.filter(isWeak).map(it=>(qs[it.id]||{}).concept).filter(Boolean);
+  const right = items.filter(it=>!isWeak(it)).map(it=>(qs[it.id]||{}).concept).filter(Boolean);
+  const data = {test_prep:"next_round", session:(S.state.session||{}).id||(S.state.session||{}).title, after_round:r.round, count:req.count,
+    mode:req.mode||"followup", review_concepts:req.concepts, score_percent:Math.round(totals(r).percent),
+    items: items.map(it=>({id:it.id, score:it.score, confidence:it.confidence||undefined, answer: String(responseText(qs[it.id], it.response)||"").slice(0,200)}))};
+  return `Please make my next test-prep round.\n` +
+    (req.mode==="review" ? `Review these ideas: ${req.concepts.join("; ")}.\n` : `I missed or guessed: ${[...new Set(missed)].join("; ")||"nothing"}.\nI got right: ${[...new Set(right)].join("; ")}.\n`) +
+    `Questions: ${req.count}\n\n` + JSON.stringify(data);
+}
+function copyBox(text){
+  const ta = h("textarea",{readonly:true,rows:4,style:"font-size:.85rem","aria-label":"Note to paste into the chat"}, text);
+  const status = h("span",{class:"hint","aria-live":"polite",style:"margin:0"});
+  return [h("p",{}, h("b",{},"Copy this note, then paste it into your chat with Claude."), " Claude will build your next round as a new quiz."),
+    ta, h("div",{class:"toolbar",style:"margin-top:8px"},
+      h("button",{class:"primary",type:"button",onclick:async ()=>{ let ok=false; try{ await navigator.clipboard.writeText(text); ok=true; }catch(e){} if(!ok){ ta.select(); try{ ok=document.execCommand("copy"); }catch(e){} } fill(status, ok?"Copied. Now paste it in the chat.":"Select the text above and copy it."); }},"Copy note"),
+      h("button",{type:"button",onclick:()=>{ SA.next=null; refresh(true); }},"Cancel"), status)];
+}
+
 /* ---------- main loop ---------- */
 function startPolling(){ if (!S.poll) S.poll = setInterval(()=>refresh(false), 2500); }
 function stopPolling(){ clearInterval(S.poll); S.poll=null; }
@@ -843,12 +921,14 @@ function render(){
   if (!rs.length) return renderWaiting("Test Prep", "Claude is writing your questions. The page will update by itself.");
   const r = S.viewRound ? rs.find(x=>x.round===S.viewRound) || latest() : latest();
   if (!r.results) return renderQuiz(r);
+  if (!isComplete(r) && STANDALONE) return renderSelfCheck(r);
   if (!isComplete(r)) return renderWaiting("Almost done", "Your answers are saved. Claude is grading your written answers and will explain anything you missed. This page will update by itself.");
   renderResults(r);
 }
 applyPrefs();
+if (STANDALONE) { window.TP_EMBED = EMBED; }
 window.addEventListener("load", ()=>renderMath(app()));   // KaTeX scripts are deferred
-refresh(true);
+(STANDALONE ? saLoad() : Promise.resolve()).then(()=>refresh(true));
 </script>
 </body>
 </html>
