@@ -50,7 +50,8 @@ otherwise a short numbered list:
 7. **Timer** (optional): practice under time pressure, and how many minutes.
 
 If the person is a teacher or parent building a quiz for someone else, say
-that the page can print the test with or without an answer key. Teachers and parents: point out the **Teacher tools** button (A/B
+that the page can print the test with or without an answer key. Parents: the results page has a **Parent summary** button (a one-page
+report with what to practice and how to help at home). Teachers and parents: point out the **Teacher tools** button (A/B
 versions, Canvas/Schoology/Blackboard, Kahoot, Google Forms). Kahoot only
 takes multiple choice and true/false, so pick those formats if they plan to
 use it.

@@ -548,6 +548,7 @@ function renderResults(r){
       h("button",{type:"button",onclick:openPrefs,"aria-label":"Display and reading settings"},"Aa"),
       h("button",{type:"button",onclick:()=>openFlashcards(r)},"Flashcards"),
       h("button",{type:"button",onclick:()=>printStudySheet(r)},"Study sheet"),
+      h("button",{type:"button",onclick:()=>printParentSummary(r)},"Parent summary"),
       h("button",{type:"button",onclick:()=>printResults(r)},"Print results"),
       h("button",{type:"button",onclick:()=>exportCSV(r)},"Export CSV"),
       h("button",{type:"button",onclick:()=>printQuiz(r,true)},"Print test + key"),
@@ -601,6 +602,47 @@ function printStudySheet(r){
         h("div",{}, h("b",{},"Answer: "), asText(answerText(q)).replace(/\n/g,"; ")),
         h("div",{}, q.explanation||""),
         sourcesOf(q).map(src=>h("div",{style:"font-size:10pt;color:#444"}, src.quote?"“"+src.quote+"” — ":"", src.title, src.url?" ("+src.url+")":""))))])]);
+}
+/* One page for a parent or guardian: how it went, what to practice, how to help. Plain words, no jargon. */
+async function printParentSummary(r){
+  const sess = S.state.session||{}, t = totals(r), items = finalItems(r);
+  const qs = Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
+  const done = rounds().filter(isComplete);
+  // per topic for this round
+  const byTopic = {};
+  for (const it of items){ const q = qs[it.id]; if (!q) continue; const k = q.topic||"General";
+    const b = byTopic[k] = byTopic[k] || {earned:0, n:0, weak:[]}; b.earned += it.score||0; b.n++; if (isWeak(it)) b.weak.push(q); }
+  const topics = Object.entries(byTopic).map(([k,b])=>({topic:k, pct:Math.round(100*b.earned/b.n), weak:b.weak})).sort((a,b)=>b.pct-a.pct);
+  const strong = topics.filter(x=>x.pct>=80), work = topics.filter(x=>x.pct<80).reverse();
+  const buckets = items.reduce((a,it)=>{ const b=confidenceBucket(it.score,it.confidence); if(b) a[b]=(a[b]||0)+1; return a; },{});
+  let mast = null; try { const d = await api("/api/progress"); mast = mastery(d.rounds||[]); } catch(e){}
+  const pct = Math.round(t.percent), who = sess.student_name || "Your student";
+  const verdict = pct>=90 ? "is well prepared on this material." : pct>=75 ? "knows most of this material and has a few ideas to firm up."
+    : pct>=60 ? "has a good start, with several ideas that need more practice." : "is still learning much of this material. That's normal early on; practice rounds are built for this.";
+  const mixups = weakItems(r).filter(x=>confidenceBucket(x.it.score,x.it.confidence)==="confident_miss").map(x=>x.q);
+  const askAbout = work.flatMap(x=>x.weak).slice(0,4);
+  doPrint([
+    h("h1",{}, "Progress report: "+(r.quiz.title||sess.title||"Practice test")),
+    h("p",{}, [sess.course, sess.grade_label||sess.level, sess.state, new Date().toLocaleDateString()].filter(Boolean).join(" · ")),
+    h("h2",{},"How it went"),
+    h("p",{style:"font-size:13pt"}, h("b",{}, `${pct}% (${letterGrade(t.percent)})`), ` on round ${r.round}, ${r.quiz.questions.length} questions. ${who} ${verdict}`),
+    done.length>1 ? h("p",{}, "Scores by round: "+done.map(x=>"Round "+x.round+": "+Math.round(totals(x).percent)+"%").join("  →  ")+".") : null,
+    (buckets.lucky||buckets.confident_miss) ? h("p",{}, [
+      buckets.lucky ? `${buckets.lucky} right answer${buckets.lucky>1?"s were":" was a"} guess${buckets.lucky>1?"es":""}, so we count ${buckets.lucky>1?"them":"it"} as still to learn.` : "",
+      buckets.confident_miss ? ` ${buckets.confident_miss} wrong answer${buckets.confident_miss>1?"s were":" was"} marked "sure": these are mix-ups worth talking through.` : ""].join("")) : null,
+    strong.length ? [h("h2",{},"Strong areas"), h("ul",{}, strong.map(x=>h("li",{}, x.topic+" ("+x.pct+"%)")))] : null,
+    work.length ? [h("h2",{},"What to practice"), h("ul",{}, work.map(x=>h("li",{}, h("b",{},x.topic), " ("+x.pct+"%)",
+      x.weak.length ? ": "+[...new Set(x.weak.map(q=>q.concept).filter(Boolean))].slice(0,4).join("; ") : "")))] : null,
+    mixups.length ? [h("h2",{},"Mix-ups to clear up"), h("ul",{}, mixups.slice(0,4).map(q=>h("li",{}, (q.concept?q.concept+": ":"")+"the right answer is "+asText(answerText(q)).replace(/\n/g,"; ")+".")))] : null,
+    h("h2",{},"How you can help at home (10-15 minutes)"),
+    h("ol",{},
+      askAbout.length ? h("li",{}, "Ask them to explain these in their own words, like they're teaching you. You don't need to know the answers; the answer key is on the study sheet.", h("ul",{}, askAbout.map(q=>h("li",{}, q.concept || promptText(q))))) 
+                      : h("li",{}, "Ask them to explain one idea from the test in their own words, like they're teaching you."),
+      h("li",{}, "Have them open the practice page and use ", h("b",{},"Flashcards"), " for the missed ideas, or print the ", h("b",{},"Study sheet"), "."),
+      h("li",{}, mast && mast.due.length ? `Short practice on different days beats one long session. ${mast.due.length} idea${mast.due.length>1?"s are":" is"} due for review now; the "Review what's due" button makes a short quiz of just those.` : "Short practice on different days beats one long session. A quick review in a day or two will help these ideas stick."),
+      h("li",{}, "Praise effort and fixing mistakes, not just the score. Getting a question wrong in practice is how the right answer sticks.")),
+    h("p",{style:"font-size:9pt;color:#555;margin-top:16pt"}, "Made with test-prep. Questions come from cited public sources (listed on the printed answer key). Practice scores are a guide, not a prediction of the real test.")
+  ].flat(2).filter(Boolean));
 }
 function openFlashcards(r){
   let deck = weakItems(r).map(x=>x.q);
