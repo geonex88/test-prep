@@ -69,7 +69,7 @@ skills/test-prep/
 │   └── validate_quiz.py          # checks each quiz and mixes the topic order
 └── assets/
     ├── quiz.html                 # the quiz page (no external dependencies)
-    └── example/                  # a sample session with all 11 question types
+    └── example/                  # a sample session with all 11 question types (plus diagrams)
 ```
 
 Try the sample without Claude:

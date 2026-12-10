@@ -34,6 +34,13 @@ table.data caption{text-align:left;font-weight:600;margin-bottom:4px}
 table.data th,table.data td{border:1px solid var(--line);padding:5px 10px;text-align:left}
 table.data th{background:var(--soft)}
 .katex{font-size:1.08em}
+.diagram{margin:0 0 10px}
+.diagram-box{position:relative;display:inline-block;max-width:100%}
+.diagram-box img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.pin{position:absolute;transform:translate(-50%,-50%);min-width:1.7em;height:1.7em;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;padding:0 .3em}
+.pin.static{position:static;transform:none;margin-right:6px}
+.pin-label{position:absolute;left:110%;white-space:nowrap;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 5px;font-weight:600}
+.diagram figcaption{font-size:.8rem;color:var(--muted);margin-top:4px}
 .passage-box{background:var(--soft);border-radius:10px;padding:10px 14px;margin:0 0 12px}
 .passage-box summary{cursor:pointer}
 .passage-text p{margin:8px 0;display:flex;gap:10px}
@@ -185,6 +192,7 @@ function spokenText(q){
   if (q.type==="matching") parts.push("Match: "+q.left.join(", ")+". Choices: "+q.right.join(", "));
   if (q.type==="classify") parts.push("Groups: "+q.categories.join(", ")+". Items: "+q.items.map(i=>i.text).join(", "));
   if (q.type==="ordering") parts.push("Items: "+q.items.join(", "));
+  if (q.type==="label_diagram") parts.push((q.image&&q.image.alt? "The picture shows "+q.image.alt+". ":"")+q.markers.length+" numbered spots. Labels: "+q.labels.join(", "));
   return parts.join(". ");
 }
 /* Math is written as \( ... \) inline or $$ ... $$ on its own line (KaTeX). */
@@ -219,6 +227,16 @@ function passagePanel(q){
     h("div",{class:"toolbar",style:"margin:6px 0"}, speakButton(()=>(p.title||"")+". "+paras.join(" "))),
     h("div",{class:"passage-text"}, paras.map(t => t==="[...]" ? h("p",{class:"hint"},"[...]") : h("p",{}, h("span",{class:"pnum","aria-label":"Paragraph "+(++n)}, String(n)), t))),
     p.source ? h("div",{class:"src"}, "Source: ", p.source.url ? h("a",{href:p.source.url,target:"_blank",rel:"noopener"},p.source.title) : p.source.title) : null);
+}
+/* label_diagram: image under media/ with numbered pins at x/y percentages of the image. */
+function diagramFigure(q, answers){
+  const img = q.image || {};
+  return h("figure",{class:"diagram"},
+    h("div",{class:"diagram-box"},
+      h("img",{src:"/"+String(img.src||"").replace(/^\/+/,""), alt:img.alt||"Diagram"}),
+      q.markers.map((m,i)=>h("span",{class:"pin",style:`left:${m.x}%;top:${m.y}%`,"aria-hidden":"true"},
+        String(i+1), answers ? h("span",{class:"pin-label"}, answers[i]) : null))),
+    (img.credit||img.url) ? h("figcaption",{}, "Image: ", img.url ? h("a",{href:img.url,target:"_blank",rel:"noopener"}, img.credit||img.url) : img.credit) : null);
 }
 function dataTable(t){
   if (!t || !Array.isArray(t.rows)) return null;
@@ -318,6 +336,14 @@ function renderInput(q){
       return q.left.map((l,i)=>h("div",{class:"row"}, h("span",{class:"lhs"},l),
         h("select",{"aria-label":"Match for "+l, onchange:e=>{const v=[...(S.answers[q.id]||q.left.map(()=>null))]; v[i]=e.target.value===""?null:+e.target.value; set(v);}},
           h("option",{value:""},"— choose —"), q.right.map((t,j)=>h("option",{value:j,selected:r[i]===j},t)))));
+    }
+    case "label_diagram": {
+      const r = cur || q.markers.map(()=>null);
+      return [diagramFigure(q),
+        h("div",{class:"hint",style:"margin:4px 0 8px"},"Choose the label for each numbered spot."),
+        q.markers.map((m,i)=>h("div",{class:"row"}, h("span",{class:"lhs"}, h("span",{class:"pin static"},String(i+1)), m.hint ? " "+m.hint : ""),
+          h("select",{"aria-label":"Label for spot "+(i+1), onchange:e=>{const v=[...(S.answers[q.id]||q.markers.map(()=>null))]; v[i]=e.target.value===""?null:+e.target.value; set(v);}},
+            h("option",{value:""},"— choose a label —"), q.labels.map((t,j)=>h("option",{value:j,selected:r[i]===j},t)))))];
     }
     case "classify": {
       const r = cur || q.items.map(()=>null);
@@ -455,6 +481,7 @@ function resultCard(q, it, i){
     passagePanel(q),
     q.passage ? h("div",{class:"passage"},q.passage) : null,
     dataTable(q.table),
+    q.type==="label_diagram" ? diagramFigure(q, q.answer.map(a=>q.labels[a])) : null,
     q.prompt ? h("p",{class:"prompt"},q.type==="inline_choice" ? q.prompt.replace(/\{\{\d+\}\}/g,"____") : q.prompt) : null,
     q.type==="two_part" ? h("p",{class:"prompt"},"A: "+q.part_a.prompt+"\nB: "+q.part_b.prompt) : null,
     h("div",{class:"kv"},h("b",{},"Your answer"), showVal(responseText(q,it.response))),
@@ -549,6 +576,7 @@ function cardDetail(q){
     case "mc": case "multi_select": return list(q.choices.map((c,k)=>L[k]+". "+c));
     case "two_part": return list(q.part_a.choices.map((c,k)=>L[k]+". "+c));
     case "matching": return list(q.left.map(x=>x+" → ?"));
+    case "label_diagram": return diagramFigure(q);
     case "classify": return [h("div",{class:"hint",style:"margin:8px 0 0"},"Groups: "+q.categories.join(" / ")), list(q.items.map(it=>it.text))];
     case "ordering": return list(shuffled(q.items.length,q.id).map(v=>q.items[v]));
   }
@@ -658,6 +686,8 @@ function printBlock(q, i, withSpace){
       q.right.slice(q.left.length).map((rr,k)=>h("tr",{},h("td",{},""),h("td",{},""),h("td",{},L[q.left.length+k]+". "+rr))))); break;
     case "ordering": out.push(h("div",{},h("i",{},"Number these in order.")), h("div",{}, shuffled(q.items.length,q.id).map(v=>h("div",{},"   ____  "+q.items[v])))); break;
     case "classify": out.push(h("div",{},h("i",{},"Groups: "+q.categories.map((c,k)=>L[k]+" = "+c).join(";  "))), h("div",{}, q.items.map(it=>h("div",{},"   ____  "+it.text)))); break;
+    case "label_diagram": out.push(diagramFigure(q), h("div",{},h("i",{},"Word bank: "+q.labels.map((t,k)=>L[k]+". "+t).join("   "))),
+      h("div",{}, q.markers.map((m,k)=>h("div",{},"   "+(k+1)+". ____"+(m.hint?"  ("+m.hint+")":""))))); break;
     case "numeric": out.push(h("div",{},"   Answer: ____________ "+(q.unit||""))); break;
     case "short_answer": if (withSpace) out.push(h("div",{class:"lines"}),h("div",{class:"lines"}),h("div",{class:"lines"}),h("div",{class:"lines"})); break;
     case "two_part": out.push(h("div",{},h("b",{},"Part A. "),q.part_a.prompt), lettered(q.part_a.choices), h("div",{style:"margin-top:6pt"},h("b",{},"Part B. "),q.part_b.prompt), lettered(q.part_b.choices)); break;

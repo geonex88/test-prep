@@ -23,8 +23,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+SESSION_DIR = None  # set in main() so image paths can be checked
+
 TYPES = {"mc", "multi_select", "true_false", "fill_blank", "inline_choice", "matching",
-         "ordering", "classify", "numeric", "short_answer", "two_part"}
+         "ordering", "classify", "numeric", "short_answer", "two_part", "label_diagram"}
 LEVEL_GRADE = {"elementary": 4, "middle": 7, "high": 10, "college": 13, "adult": 12}
 
 
@@ -149,6 +151,31 @@ def check_question(q, i, errors, warnings):
                 ch = choices_ok(bl, "options")
                 if ch:
                     idx_ok(bl.get("answer"), len(ch), f"blanks[{j}].answer")
+    elif t == "label_diagram":
+        img, markers, labels, a = q.get("image") or {}, q.get("markers"), q.get("labels"), q.get("answer")
+        src = str(img.get("src", ""))
+        if not src.startswith("media/") or ".." in src:
+            err("'image.src' must be a file under the session's media/ folder, like media/cell.png")
+        elif SESSION_DIR and not (SESSION_DIR / src).is_file():
+            err(f"image file {src} not found in the session folder")
+        if not img.get("alt"):
+            err("'image.alt' needs a short description of the picture (for screen readers and read-aloud)")
+        if not (img.get("credit") and str(img.get("url", "")).startswith("http")):
+            err("'image' needs 'credit' (who made it + license) and 'url' (where it came from)")
+        if not isinstance(markers, list) or len(markers) < 2:
+            err("'markers' needs 2+ spots like {\"x\": 40, \"y\": 25} (percent of width/height)")
+        else:
+            for m in markers:
+                if not (isinstance(m, dict) and all(isinstance(m.get(k), (int, float)) and 0 <= m[k] <= 100 for k in ("x", "y"))):
+                    err("each marker needs x and y between 0 and 100")
+                    break
+            if not isinstance(labels, list) or len(labels) < len(markers):
+                err("'labels' needs at least one label per marker (extra labels make good distractors)")
+            elif not isinstance(a, list) or len(a) != len(markers):
+                err("'answer' needs one label index per marker")
+            else:
+                for v in a:
+                    idx_ok(v, len(labels))
     elif t == "matching":
         left, right, a = q.get("left"), q.get("right"), q.get("answer")
         if not isinstance(left, list) or len(left) < 2 or not isinstance(right, list) or len(right) < len(left or []):
@@ -392,6 +419,8 @@ def main():
     a = ap.parse_args()
 
     path = Path(a.quiz)
+    global SESSION_DIR
+    SESSION_DIR = path.resolve().parent.parent  # <session>/round-N/quiz.json
     try:
         quiz = json.loads(path.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError) as e:

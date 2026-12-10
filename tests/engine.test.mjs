@@ -11,6 +11,14 @@ test("example quiz covers all 11 question types", () => {
   assert.equal(Object.keys(Q).length, 11);
 });
 
+test("label diagram: partial credit per spot", () => {
+  const q = {id:"d", type:"label_diagram", markers:[{x:1,y:1},{x:2,y:2},{x:3,y:3}], labels:["A","B","C","D"], answer:[0,1,2]};
+  assert.equal(T.grade(q, [0,1,2]).score, 1);
+  assert.equal(Math.round(T.grade(q, [0,3,2]).score*100), 67);
+  assert.equal(T.grade(q, null).score, 0);
+  assert.deepEqual(T.answerText(q), ["1  →  A","2  →  B","3  →  C"]);
+});
+
 test("blank answers score 0 without review", () => {
   for (const q of quiz.questions) {
     if (q.type === "ordering") continue;

@@ -16,6 +16,7 @@ The pieces:
 - `scripts/server.py`: small local server that shows the quiz page and passes files between the page and you
 - `scripts/status.py`: tells you what the student is doing and what you need to do next (`--wait` blocks until then)
 - `scripts/validate_quiz.py`: checks a quiz and mixes up the topic order (`--fix-order`)
+- `scripts/diagram_preview.py`: draws a diagram question's numbered spots on its image so you can check them
 - `scripts/progress.py`: readiness per topic and spaced-review due list across all sessions of a course
 - `assets/quiz.html`: the quiz page (all question types, timer, grading, explanations, progress chart, print and CSV export)
 - `references/question-formats.md`: quiz.json layout and every question type. **Read before writing questions.**

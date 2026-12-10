@@ -69,6 +69,25 @@ class ValidatorTests(TempSession):
         self.assertIn("'answer' must be a choice index", out)
         self.assertIn("missing 'source'", out)
 
+    def test_label_diagram_checks_image_and_spots(self):
+        good = self.base(1, "A", type="label_diagram", image={"src": "media/c.svg", "alt": "a cell", "credit": "NASA, public domain",
+                         "url": "https://nasa.gov/x"}, markers=[{"x": 10, "y": 10}, {"x": 50, "y": 50}],
+                         labels=["a", "b", "c"], answer=[0, 1])
+        del good["choices"]
+        p = self.write_quiz([good, self.base(2, "B")])
+        code, out = run_validator(p)
+        self.assertEqual(code, 1)
+        self.assertIn("not found in the session folder", out)
+        (p.parent.parent / "media").mkdir()
+        (p.parent.parent / "media" / "c.svg").write_text('<svg viewBox="0 0 10 10"></svg>')
+        code, out = run_validator(p)
+        self.assertEqual(code, 0, out)
+        bad = dict(good, markers=[{"x": 120, "y": 10}, {"x": 5, "y": 5}], answer=[0])
+        p.write_text(json.dumps({"round": 1, "title": "t", "questions": [bad, self.base(2, "B")]}))
+        code, out = run_validator(p)
+        self.assertEqual(code, 1)
+        self.assertIn("x and y between 0 and 100", out)
+
     def test_fix_order_separates_topics(self):
         qs = [self.base(i, "A") for i in range(4)] + [self.base(i, "B") for i in range(4, 8)]
         p = self.write_quiz(qs)

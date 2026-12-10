@@ -54,6 +54,7 @@ function grade(q, r){
     }
     case "inline_choice": return {score: frac(q.blanks.map((b,i)=>(r||[])[i]===b.answer))};
     case "matching": return {score: frac(q.answer.map((a,i)=>(r||[])[i]===a))};
+    case "label_diagram": return {score: frac(q.answer.map((a,i)=>(r||[])[i]===a))};
     case "classify": return {score: frac(q.items.map((it,i)=>(r||[])[i]===it.category))};
     case "ordering": { const order = r || shuffled(q.items.length, q.id); return {score: frac(order.map((v,i)=>v===i))}; }
     case "numeric": { const x=parseNum(r); return {score: x!==null && Math.abs(x-q.answer) <= (q.tolerance||0)+1e-9 ? 1 : 0}; }
@@ -77,6 +78,7 @@ function answerText(q){
     case "fill_blank": return q.answers.map(a=>a[0]).join("  ·  ");
     case "inline_choice": return q.blanks.map(b=>b.options[b.answer]).join("  ·  ");
     case "matching": return q.left.map((l,i)=>l+"  →  "+q.right[q.answer[i]]);
+    case "label_diagram": return q.answer.map((a,i)=>(i+1)+"  →  "+q.labels[a]);
     case "classify": return q.categories.map((c,ci)=>c+": "+q.items.filter(it=>it.category===ci).map(it=>it.text).join(", "));
     case "ordering": return q.items.map((t,i)=>(i+1)+". "+t);
     case "numeric": return q.answer+(q.unit?" "+q.unit:"")+(q.tolerance?" (± "+q.tolerance+")":"");
@@ -96,6 +98,7 @@ function responseText(q, r){
     case "fill_blank": return r.map(x=>x||"(blank)").join("  ·  ");
     case "inline_choice": return q.blanks.map((b,i)=>r[i]==null?"(blank)":b.options[r[i]]).join("  ·  ");
     case "matching": return q.left.map((l,i)=>l+"  →  "+(r[i]==null?"(blank)":q.right[r[i]]));
+    case "label_diagram": return q.markers.map((m,i)=>(i+1)+"  →  "+(r[i]==null?"(blank)":q.labels[r[i]]));
     case "classify": return q.items.map((it,i)=>it.text+"  →  "+(r[i]==null?"(blank)":q.categories[r[i]]));
     case "ordering": return (r||shuffled(q.items.length,q.id)).map((v,i)=>(i+1)+". "+q.items[v]);
     case "numeric": return String(r)+(q.unit && !/[a-z]/i.test(String(r)) ? " "+q.unit : "");
@@ -109,7 +112,7 @@ function responseText(q, r){
 function asText(v){ return Array.isArray(v) ? v.join("\n") : String(v??""); }
 function typeLabel(q){ return ({mc:"Multiple choice",multi_select:"Select all that apply",true_false:"True or false",
   fill_blank:"Fill in the blank",inline_choice:"Choose the word",matching:"Matching",ordering:"Put in order",
-  classify:"Sort into groups",numeric:"Number answer",short_answer:"Short answer",two_part:"Two-part"})[q.type]||q.type; }
+  classify:"Sort into groups",label_diagram:"Label the diagram",numeric:"Number answer",short_answer:"Short answer",two_part:"Two-part"})[q.type]||q.type; }
 
 function verdictOf(score){ return score>=0.999 ? "good" : score>0 ? "part" : "bad"; }
 function whyMissed(q, it){

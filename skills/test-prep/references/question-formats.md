@@ -6,7 +6,7 @@ question type the quiz page can show, and how to write each type well.
 Contents
 1. quiz.json and session.json layout
 2. Fields every question has
-3. The 11 question types (menu labels, JSON, writing tips)
+3. The 12 question types (menu labels, JSON, writing tips)
 4. Writing in plain language
 5. Distractors (wrong choices) that teach
 6. Which formats fit which level and subject
@@ -59,7 +59,7 @@ uses it, or an integer `grade` in quiz.json, to check reading level.
 | Field | Required | What it is |
 |---|---|---|
 | `id` | yes | `r1-q07` |
-| `type` | yes | one of the 11 types below |
+| `type` | yes | one of the 12 types below |
 | `topic` | yes | the broad area, matching one of the session topics ("Cell membrane transport"). The validator mixes questions by topic. |
 | `concept` | yes | the single idea tested, short and specific ("osmosis moves water, not solutes"). Round 2 is built from missed concepts, so name concepts the same way each time. |
 | `prompt` | yes (not for `two_part`) | the question itself |
@@ -73,7 +73,7 @@ uses it, or an integer `grade` in quiz.json, to check reading level.
 | `angle` | no | how the question approaches the concept (see rewording.md); required in round 2+ |
 | `based_on` | no | in round 2+, the id of the earlier question this one follows up |
 
-## 3. The 11 question types
+## 3. The 12 question types
 
 The **menu label** is what to show the student when they choose formats.
 
@@ -183,6 +183,22 @@ Menu label: "Two-part (answer + evidence or reasoning)". This is the "evidence-b
  "explanation":"...", "source":{...}}
 ```
 `part_b.answer` may be a list for "choose two sentences".
+
+### label_diagram: Label the diagram
+Menu label: "Label a diagram". The student picks a label for each numbered spot on a picture. State science tests use this often (cell parts, the water cycle, a circuit, a map). Partial credit per spot.
+```json
+{"type":"label_diagram","topic":"Cell structure","concept":"locate organelles",
+ "prompt":"Label the parts of this animal cell.",
+ "image":{"src":"media/animal-cell.png","alt":"an animal cell with a round nucleus near the center and several oval organelles",
+          "credit":"Wikimedia Commons, LadyofHats, public domain","url":"https://commons.wikimedia.org/wiki/File:..."},
+ "markers":[{"x":48,"y":45},{"x":22,"y":30},{"x":91,"y":55,"hint":"the outer edge"}],
+ "labels":["Nucleus","Mitochondrion","Cell membrane","Ribosome"],
+ "answer":[0,1,2], "explanation":"...", "source":{...}}
+```
+- **The image.** Use only openly licensed or public-domain pictures: OpenStax figures (CC BY 4.0), Wikimedia Commons files marked public domain or CC BY / CC BY-SA, NASA, NOAA, USGS, NPS, CDC, NIH. Download it into the session's `media/` folder (`curl -L -o <session>/media/<name>.png <direct file URL>`). Put the creator and license in `credit` and the file's page in `url`. Pick a picture **without printed labels** near the spots (or one where they're unreadable), or the answer is given away.
+- **The spots.** `x` and `y` are percent of the image's width and height from the top-left corner. Add 1-2 more labels than spots, as distractors. `hint` is optional, for spots that are hard to see.
+- **Check the spots.** Run `python3 SKILL_DIR/scripts/diagram_preview.py <quiz.draft.json> <question id>` and look at the PNG it writes. Each number should sit on the part named beside it. Move the x/y and rerun until every spot is right. Guessed coordinates are often off, so do this every time.
+- `alt` describes the picture without naming the answers; read-aloud uses it.
 
 ## Math, tables and data
 
