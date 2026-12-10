@@ -80,7 +80,7 @@ Then mix the order and check:
 python3 SKILL_DIR/scripts/validate_quiz.py <session>/round-1/quiz.draft.json --fix-order
 ```
 
-Fix every ERROR and rerun until it says OK. Then do the fact-check in
+Fix every ERROR and rerun until it says OK. A reading-level warning caused only by the subject's own vocabulary ("condensation", "photosynthesis") is fine to leave; simplify everything else. Then do the fact-check in
 `references/fact-check.md` as a separate pass of your own: reread each cited
 page against each answer, as a skeptical reviewer, not the author. Write
 `factcheck.json`, fix or drop anything not confirmed, copy each confirmed

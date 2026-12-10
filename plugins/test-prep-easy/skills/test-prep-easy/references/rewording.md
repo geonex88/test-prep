@@ -7,7 +7,7 @@ really understood what they missed.
 
 ## What goes into the next round
 
-Run `status.py` when the phase is `next_requested`. It lists `missed` (with
+Run `status.py` when the phase is `next_requested` (in the no-install version, `import_note.py` prints the same summary). It lists `missed` (with
 the student's wrong answer) and `correct`, and gives `requested_count`.
 
 Students can mark each answer Sure / Unsure / Guessing, which changes what

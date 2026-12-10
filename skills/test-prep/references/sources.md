@@ -122,6 +122,10 @@ Facts aren't copyrighted, but the wording of test items and textbooks is.
 
 ## 7. When an official site blocks you
 
+**PDFs:** many standards and curriculum guides are PDFs. If a fetch returns a
+PDF (or binary data), download it and extract the text (`pdftotext file.pdf
+-`, or Python's `pypdf` if installed), then cite the PDF's URL.
+
 State education and legal sites often refuse automated requests (403
 Forbidden, timeouts, DNS failures). Don't give up on the standard; try these
 in order:

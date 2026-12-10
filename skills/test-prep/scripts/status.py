@@ -87,7 +87,7 @@ def summarize(state):
         out["phase"] = "next_requested"
         out["next_round"] = n + 1
         out["requested_count"] = nr.get("count")
-        out["write_to"] = f"round-{n + 1}/quiz.json"
+        out["write_to"] = f"round-{n + 1}/quiz.draft.json"  # rename to quiz.json once it validates
         if nr.get("mode") == "review":
             out["mode"] = "review"           # spaced review: ask about exactly these concepts
             out["review_concepts"] = nr.get("concepts", [])

@@ -7,6 +7,8 @@ teaches the wrong thing.
 
 ## How to run it
 
+(Claude.ai and other places without subagents: use the separate pass of your own described below.)
+
 **If you can start a subagent**, give a fresh one (no shared context) the
 brief below, with the paths filled in. Don't tell it which questions you're
 unsure about, or what you expect it to find; let it judge cold.

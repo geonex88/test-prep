@@ -109,7 +109,8 @@ different topics (and never test the same concept back to back). This is on
 purpose: a real test jumps around, and switching topics makes the student
 pull each idea from memory instead of coasting on the one before. Fix every
 ERROR and rerun until it says OK. Take the warnings seriously, especially
-reading level.
+reading level, but a reading-level warning caused only by the subject's own
+vocabulary ("condensation", "photosynthesis") is fine to leave.
 
 ### Independent fact-check, then publish
 
