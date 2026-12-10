@@ -21,6 +21,7 @@ The pieces:
 - `references/question-formats.md`: quiz.json layout and every question type. **Read before writing questions.**
 - `references/sources.md`: trusted US sources by subject. **Read before researching.**
 - `references/rewording.md`: how to write round 2+. **Read before writing a follow-up round.**
+- `references/passages.md`: public-domain reading passages for ELA and primary-source questions. **Read before writing a passage.**
 - `references/fact-check.md`: the independent fact-check every round goes through before the student sees it
 
 Below, `SKILL_DIR` means the folder this file is in.

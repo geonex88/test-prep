@@ -65,7 +65,9 @@ uses it, or an integer `grade` in quiz.json, to check reading level.
 | `prompt` | yes (not for `two_part`) | the question itself |
 | `explanation` | yes | 1-3 plain sentences on why the right answer is right. Students see it on every question, right or wrong. |
 | `source` | yes | `{"title": "OpenStax Biology 2e, 5.2 Passive Transport", "url": "https://openstax.org/..."}`. Use `"sources": [...]` for more than one. Facts from the student's own review sheet get `{"title": "Your review sheet", "type": "student_material"}`. After the fact-check, add `"quote"`: the short excerpt that backs the answer, which the student sees as "Source says: …". |
-| `passage` | no | a reading passage, data table (as text) or scenario shown above the prompt |
+| `passage` | no | a short scenario written for this one question, shown above the prompt |
+| `passage_ref` | no | id of a shared reading passage in the quiz's `passages` (real public-domain text; see `references/passages.md`) |
+| `table` | no | a data table shown above the prompt (see "Math, tables and data") |
 | `points` | no | default 1 |
 | `difficulty` | no | `easy`, `medium`, `hard` |
 | `angle` | no | how the question approaches the concept (see rewording.md); required in round 2+ |

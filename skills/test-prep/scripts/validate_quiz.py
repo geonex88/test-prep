@@ -202,6 +202,39 @@ def check_question(q, i, errors, warnings):
                     idx_ok(a, len(ch), f"{part}.answer")
 
 
+PASSAGE_WORDS = {"elementary": 600, "middle": 900, "high": 1200, "college": 1500, "adult": 1500}
+
+
+def check_passages(quiz, errors, warnings):
+    ps = quiz.get("passages") or {}
+    if not isinstance(ps, dict):
+        errors.append("'passages' must be an object of id -> passage")
+        return
+    for pid, p in ps.items():
+        if not isinstance(p, dict) or not p.get("text"):
+            errors.append(f"passage {pid}: needs 'text'")
+            continue
+        src = p.get("source") or {}
+        if not src.get("title") or (src.get("type") != "student_material" and not str(src.get("url", "")).startswith("http")):
+            errors.append(f"passage {pid}: needs a 'source' with title and url (public-domain text, see references/passages.md)")
+        words = len(str(p["text"]).split())
+        cap = PASSAGE_WORDS.get(str(quiz.get("reading_level", "")).lower())
+        if isinstance(quiz.get("grade"), int):
+            g = quiz["grade"]
+            cap = 150 if g <= 2 else 600 if g <= 5 else 900 if g <= 8 else 1200
+        if cap and words > cap:
+            warnings.append(f"passage {pid}: {words} words is long for this level (about {cap} max)")
+    used = set()
+    for q in quiz.get("questions", []):
+        ref = q.get("passage_ref")
+        if ref:
+            used.add(ref)
+            if ref not in ps:
+                errors.append(f"{q.get('id')}: passage_ref {ref!r} isn't in 'passages'")
+    for pid in set(ps) - used:
+        warnings.append(f"passage {pid} has no questions")
+
+
 def check_order(qs, errors):
     topics = [q.get("topic") for q in qs]
     counts = Counter(topics)
@@ -389,6 +422,7 @@ def main():
 
     for i, q in enumerate(qs):
         check_question(q, i, errors, warnings)
+    check_passages(quiz, errors, warnings)
     check_order(qs, errors)
 
     if rnd >= 2:

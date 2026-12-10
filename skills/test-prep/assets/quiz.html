@@ -34,6 +34,10 @@ table.data caption{text-align:left;font-weight:600;margin-bottom:4px}
 table.data th,table.data td{border:1px solid var(--line);padding:5px 10px;text-align:left}
 table.data th{background:var(--soft)}
 .katex{font-size:1.08em}
+.passage-box{background:var(--soft);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.passage-box summary{cursor:pointer}
+.passage-text p{margin:8px 0;display:flex;gap:10px}
+.pnum{flex:0 0 1.6em;color:var(--muted);font-size:.85em;text-align:right;padding-top:.15em}
 .speak{border:0;background:transparent;padding:2px 6px;font-size:1.05rem;line-height:1}
 .speak[aria-pressed=true]{color:var(--accent)}
 .prefs{position:fixed;right:16px;top:16px;z-index:60;width:min(340px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 16px 50px rgba(0,0,0,.25)}
@@ -202,6 +206,20 @@ function mathToSpeech(t){
     .replace(/\\(left|right|,|;|!|quad)/g," ").replace(/\\([a-zA-Z]+)/g," $1 ").replace(/[{}]/g," ")
     .replace(/\s+/g," ").trim();
 }
+/* Shared passages: quiz.passages[id] = {title, author, year, text, source}. Paragraphs split on blank lines and get numbers. */
+function paragraphs(text){ return String(text||"").split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean); }
+function passageOf(q){ const ps = (S.round && S.round.quiz && S.round.quiz.passages) || {}; return q.passage_ref ? ps[q.passage_ref] : null; }
+const shownPassages = new Set();
+function passagePanel(q){
+  const p = passageOf(q); if (!p) return null;
+  const first = !shownPassages.has(q.passage_ref); shownPassages.add(q.passage_ref);
+  const paras = paragraphs(p.text); let n = 0;
+  return h("details",{class:"passage-box",open:first},
+    h("summary",{}, "Read the passage: ", h("b",{},p.title||"Passage"), p.author ? " by "+p.author : "", p.year ? " ("+p.year+")" : ""),
+    h("div",{class:"toolbar",style:"margin:6px 0"}, speakButton(()=>(p.title||"")+". "+paras.join(" "))),
+    h("div",{class:"passage-text"}, paras.map(t => t==="[...]" ? h("p",{class:"hint"},"[...]") : h("p",{}, h("span",{class:"pnum","aria-label":"Paragraph "+(++n)}, String(n)), t))),
+    p.source ? h("div",{class:"src"}, "Source: ", p.source.url ? h("a",{href:p.source.url,target:"_blank",rel:"noopener"},p.source.title) : p.source.title) : null);
+}
 function dataTable(t){
   if (!t || !Array.isArray(t.rows)) return null;
   return h("table",{class:"data"}, t.caption ? h("caption",{},t.caption) : null,
@@ -345,6 +363,7 @@ function questionCard(q, i){
   const inPrompt = q.type==="fill_blank" || q.type==="inline_choice";
   return h("section",{class:"card",id:"q-"+q.id},
     h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1), speakButton(()=>spokenText(q))), h("span",{class:"tag"},typeLabel(q))),
+    passagePanel(q),
     q.passage ? h("div",{class:"passage"},q.passage) : null,
     dataTable(q.table),
     !inPrompt && q.prompt ? h("p",{class:"prompt"},q.prompt) : null,
@@ -363,7 +382,7 @@ function updateProgress(){ const el=document.getElementById("progress"); if(el) 
 
 function renderQuiz(r){
   stopPolling();
-  S.round = r;
+  S.round = r; shownPassages.clear();
   const saved = loadLocal(r.round);
   S.answers = (saved && saved.answers) || {};
   S.conf = (saved && saved.conf) || {};
@@ -433,6 +452,7 @@ function resultCard(q, it, i){
   if (bucket==="lucky") reasons.unshift("You got this right but weren't sure, so it will come back in your next round.");
   return h("section",{class:"card res "+v},
     h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1)+" · ", h("span",{class:"verdict "+v},label), bucket && bucket!=="knew" ? h("span",{class:"tag bucket-"+bucket,style:"margin-left:8px"},BUCKET_LABEL[bucket]) : null), h("span",{class:"tag"},q.topic||typeLabel(q))),
+    passagePanel(q),
     q.passage ? h("div",{class:"passage"},q.passage) : null,
     dataTable(q.table),
     q.prompt ? h("p",{class:"prompt"},q.type==="inline_choice" ? q.prompt.replace(/\{\{\d+\}\}/g,"____") : q.prompt) : null,
@@ -461,7 +481,7 @@ function historyCard(){
 }
 function renderResults(r){
   stopPolling(); clearInterval(S.timerId);
-  S.round = r;
+  S.round = r; shownPassages.clear();
   const qs = Object.fromEntries(r.quiz.questions.map(q=>[q.id,q]));
   const items = finalItems(r); const t = totals(r);
   const missed = items.filter(i=>i.score<0.999);
@@ -626,6 +646,7 @@ function renderWaiting(title, text){
 function printBlock(q, i, withSpace){
   const out=[h("div",{class:"pp"}, h("b",{},(i+1)+". "), q.type==="inline_choice" ? q.prompt.replace(/\{\{(\d+)\}\}/g,(m,k)=>"( "+q.blanks[+k].options.join(" / ")+" )") : (q.prompt||""))];
   if (q.table) out.unshift(dataTable(q.table));
+  if (q.passage_ref) out.unshift(h("div",{}, h("i",{}, "Use Passage "+passageLetter(S.round.quiz, q.passage_ref)+".")));
   if (q.passage) out.unshift(h("div",{class:"pp",style:"border-left:3px solid #999;padding-left:8pt;margin-bottom:6pt"},q.passage));
   const lettered = ch => h("div",{}, ch.map((c,k)=>h("div",{},"   "+L[k]+". "+c)));
   switch(q.type){
@@ -643,6 +664,15 @@ function printBlock(q, i, withSpace){
   }
   return h("div",{class:"pq"}, out);
 }
+function passageLetter(quiz, ref){ return L[Object.keys(quiz.passages||{}).indexOf(ref)] || "?"; }
+function printPassages(quiz){
+  const ids = Object.keys(quiz.passages||{}); if (!ids.length) return null;
+  return ids.map((id,k)=>{ const p = quiz.passages[id]; let n = 0;
+    return h("div",{class:"pq",style:"break-inside:auto"}, h("h2",{},"Passage "+L[k]+": "+(p.title||"")),
+      p.author ? h("p",{}, h("i",{}, p.author+(p.year?", "+p.year:""))) : null,
+      paragraphs(p.text).map(t => t==="[...]" ? h("p",{},"[...]") : h("p",{}, h("b",{}, "["+(++n)+"] "), t)),
+      p.source ? h("p",{style:"font-size:9pt"}, "Source: "+p.source.title+(p.source.url?" — "+p.source.url:"")) : null); });
+}
 function keyRow(q,i){
   const a = q.type==="matching" ? q.left.map((l,k)=>l+" → "+L[q.answer[k]]).join("; ")
           : q.type==="classify" ? q.items.map(it=>it.text+" → "+L[it.category]).join("; ")
@@ -656,6 +686,7 @@ function printQuiz(r, withKey){
     h("p",{}, [sess.course, sess.grade_label||sess.level, sess.state, "Round "+r.round].filter(Boolean).join(" · ")),
     h("p",{},"Name: ________________________    Date: ____________    Score: ______ / "+quiz.questions.length),
     quiz.instructions ? h("p",{},quiz.instructions) : null,
+    printPassages(quiz),
     quiz.questions.map((q,i)=>printBlock(q,i,true))];
   if (withKey) nodes.push(h("div",{class:"key"}, h("h1",{},"Answer key"),
     h("table",{}, h("tr",{},h("th",{},"#"),h("th",{},"Answer"),h("th",{},"Why")), quiz.questions.map(keyRow)),
