@@ -100,6 +100,16 @@ def check_question(q, i, errors, warnings):
             return False
         return True
 
+    math = re.compile(r"\\\(|\$\$")
+    dropdown_text = (q.get("right") or []) + (q.get("categories") or []) + \
+        [o for b in (q.get("blanks") or []) if isinstance(b, dict) for o in (b.get("options") or [])]
+    if any(math.search(str(x)) for x in dropdown_text):
+        warn("math in a drop-down (matching right side, classify groups, inline choices) can't be formatted; use plain text there")
+    tb = q.get("table")
+    if tb is not None and (not isinstance(tb, dict) or not isinstance(tb.get("rows"), list)
+                           or not all(isinstance(r, list) for r in tb["rows"])):
+        err("'table' needs 'rows' as a list of lists (plus optional 'headers' and 'caption')")
+
     if t == "mc":
         ch = choices_ok(q)
         if ch:

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test Prep</title>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/katex/katex.min.css">
+<script defer src="/assets/katex/katex.min.js"></script>
+<script defer src="/assets/katex/contrib/auto-render.min.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%8F%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -26,6 +29,11 @@ body.spacing-wide label.opt{padding:14px 12px}
 body.contrast-high{--muted:var(--ink);--line:#6b6b6b;--soft:color-mix(in srgb,var(--bg) 80%,var(--ink) 20%)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.spinner{animation:none}*{scroll-behavior:auto!important}}
+table.data{border-collapse:collapse;margin:0 0 12px;font-size:.95rem}
+table.data caption{text-align:left;font-weight:600;margin-bottom:4px}
+table.data th,table.data td{border:1px solid var(--line);padding:5px 10px;text-align:left}
+table.data th{background:var(--soft)}
+.katex{font-size:1.08em}
 .speak{border:0;background:transparent;padding:2px 6px;font-size:1.05rem;line-height:1}
 .speak[aria-pressed=true]{color:var(--accent)}
 .prefs{position:fixed;right:16px;top:16px;z-index:60;width:min(340px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 16px 50px rgba(0,0,0,.25)}
@@ -154,7 +162,7 @@ function speak(text, btn){
   if (speakingBtn) speakingBtn.setAttribute("aria-pressed","false");
   speakingBtn = null;
   if (wasMe) return;                       // second press stops
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(mathToSpeech(text));
   u.rate = P.rate; u.lang = "en-US";
   u.onend = u.onerror = () => { if (speakingBtn===btn){ btn.setAttribute("aria-pressed","false"); speakingBtn=null; } };
   speakingBtn = btn; btn.setAttribute("aria-pressed","true");
@@ -163,6 +171,7 @@ function speak(text, btn){
 function spokenText(q){
   const parts = [];
   if (q.passage) parts.push(q.passage);
+  if (q.table) parts.push((q.table.caption||"Table")+". "+(q.table.headers||[]).join(", ")+". "+q.table.rows.map(r=>r.join(", ")).join(". "));
   if (q.type==="fill_blank") parts.push(q.prompt.replace(/_{3,}/g," blank "));
   else if (q.type==="inline_choice") parts.push(q.prompt.replace(/\{\{(\d+)\}\}/g,(m,k)=>" blank, choose "+q.blanks[+k].options.join(", or ")+", "));
   else if (q.type==="two_part") parts.push("Part A. "+q.part_a.prompt+" "+q.part_a.choices.map((c,k)=>L[k]+". "+c).join(". ")+". Part B. "+q.part_b.prompt+" "+q.part_b.choices.map((c,k)=>L[k]+". "+c).join(". "));
@@ -173,6 +182,31 @@ function spokenText(q){
   if (q.type==="classify") parts.push("Groups: "+q.categories.join(", ")+". Items: "+q.items.map(i=>i.text).join(", "));
   if (q.type==="ordering") parts.push("Items: "+q.items.join(", "));
   return parts.join(". ");
+}
+/* Math is written as \( ... \) inline or $$ ... $$ on its own line (KaTeX). */
+function renderMath(root){
+  if (typeof renderMathInElement !== "function") return;   // still loading, or unavailable: plain text stays readable
+  try { renderMathInElement(root || document.body, { delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}], throwOnError:false, ignoredTags:["script","noscript","style","textarea","option","select"] }); } catch(e){}
+}
+function mathToSpeech(t){
+  return String(t)
+    .replace(/\$\$|\\\(|\\\)/g, " ")
+    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, " $1 over $2 ")
+    .replace(/\\sqrt\{([^{}]*)\}/g, " square root of $1 ")
+    .replace(/\^\{?2\}?/g, " squared ").replace(/\^\{?3\}?/g, " cubed ")
+    .replace(/\^\{([^{}]*)\}|\^(\w)/g, (m,a,b)=>" to the power "+(a||b)+" ")
+    .replace(/_\{([^{}]*)\}|_(\w)/g, (m,a,b)=>" sub "+(a||b)+" ")
+    .replace(/\\(times|cdot)/g," times ").replace(/\\div/g," divided by ").replace(/\\pm/g," plus or minus ")
+    .replace(/\\le(q)?/g," is less than or equal to ").replace(/\\ge(q)?/g," is greater than or equal to ")
+    .replace(/\\neq/g," is not equal to ").replace(/\\approx/g," is about ").replace(/\\pi/g," pi ")
+    .replace(/\\(left|right|,|;|!|quad)/g," ").replace(/\\([a-zA-Z]+)/g," $1 ").replace(/[{}]/g," ")
+    .replace(/\s+/g," ").trim();
+}
+function dataTable(t){
+  if (!t || !Array.isArray(t.rows)) return null;
+  return h("table",{class:"data"}, t.caption ? h("caption",{},t.caption) : null,
+    t.headers ? h("thead",{}, h("tr",{}, t.headers.map(x=>h("th",{scope:"col"},x)))) : null,
+    h("tbody",{}, t.rows.map(r=>h("tr",{}, r.map(c=>h("td",{},c))))));
 }
 function speakButton(text){
   if (!canSpeak) return null;
@@ -312,6 +346,7 @@ function questionCard(q, i){
   return h("section",{class:"card",id:"q-"+q.id},
     h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1), speakButton(()=>spokenText(q))), h("span",{class:"tag"},typeLabel(q))),
     q.passage ? h("div",{class:"passage"},q.passage) : null,
+    dataTable(q.table),
     !inPrompt && q.prompt ? h("p",{class:"prompt"},q.prompt) : null,
     renderInput(q),
     confidenceRow(q));
@@ -354,7 +389,7 @@ function renderQuiz(r){
     quiz.questions.map(questionCard),
     h("div",{id:"submitbox"}),
   );
-  drawTimerBox(); updateProgress(); drawSubmit();
+  drawTimerBox(); updateProgress(); drawSubmit(); renderMath(app());
   clearInterval(S.timerId); S.timerId = setInterval(tick, 1000);
 }
 function tick(){
@@ -399,6 +434,7 @@ function resultCard(q, it, i){
   return h("section",{class:"card res "+v},
     h("div",{class:"qhead"}, h("span",{class:"qnum"},"Question "+(i+1)+" · ", h("span",{class:"verdict "+v},label), bucket && bucket!=="knew" ? h("span",{class:"tag bucket-"+bucket,style:"margin-left:8px"},BUCKET_LABEL[bucket]) : null), h("span",{class:"tag"},q.topic||typeLabel(q))),
     q.passage ? h("div",{class:"passage"},q.passage) : null,
+    dataTable(q.table),
     q.prompt ? h("p",{class:"prompt"},q.type==="inline_choice" ? q.prompt.replace(/\{\{\d+\}\}/g,"____") : q.prompt) : null,
     q.type==="two_part" ? h("p",{class:"prompt"},"A: "+q.part_a.prompt+"\nB: "+q.part_b.prompt) : null,
     h("div",{class:"kv"},h("b",{},"Your answer"), showVal(responseText(q,it.response))),
@@ -439,7 +475,7 @@ function renderResults(r){
   const list = h("div",{});
   const drawList = () => fill(list, ...r.quiz.questions.map((q,i)=>{ const it=items.find(x=>x.id===q.id); if(!it) return null;
     if (S.filter==="missed" && it.score>=0.999) return null; return resultCard(q,it,i); }));
-  const seg = h("span",{class:"seg"}, ["all","missed"].map(f=>h("button",{type:"button",class:S.filter===f?"on":"",onclick:()=>{S.filter=f; seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.textContent.toLowerCase().startsWith(f))); drawList();}}, f==="all"?"All questions":"Missed only")));
+  const seg = h("span",{class:"seg"}, ["all","missed"].map(f=>h("button",{type:"button",class:S.filter===f?"on":"",onclick:()=>{S.filter=f; seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.textContent.toLowerCase().startsWith(f))); drawList(); renderMath(list);}}, f==="all"?"All questions":"Missed only")));
   const sess = S.state.session||{};
   fill(app(), 
     h("h1",{}, (r.quiz.title || sess.title || "Practice quiz")+" · Results"),
@@ -474,7 +510,7 @@ function renderResults(r){
            h("button",{class:"primary",type:"button",onclick:async e=>{e.target.disabled=true;
              try{ await api("/api/next",{after_round:r.round,count:Math.max(1,Math.min(200,+countInp.value||n))}); await refresh(true); }
              catch(err){ e.target.disabled=false; alert("Could not reach the helper: "+err.message); }}}, `Make round ${r.round+1}`))]) : null);
-  drawList();
+  drawList(); renderMath(app());
   if (waitingNext) startPolling();
   else if (isLatest) loadMastery(r);
 }
@@ -534,13 +570,14 @@ function openFlashcards(r){
       h("div",{class:"qhead"}, h("span",{class:"qnum"},`Card ${i+1} of ${deck.length}`+(learning.length?` · ${learning.length} to repeat`:""), speakButton(()=>flipped ? asText(answerText(q))+". "+(q.explanation||"") : spokenText(q))), h("button",{type:"button",class:"small",onclick:close,"aria-label":"Close flashcards"},"✕")),
       h("button",{type:"button",class:"fc-face","aria-live":"polite",onclick:()=>{flipped=!flipped; draw();}},
         flipped ? [h("div",{class:"fc-answer"}, asText(answerText(q))), h("div",{class:"fc-expl"}, q.explanation||"")]
-                : [q.passage ? h("div",{class:"passage"},q.passage) : null, h("div",{class:"fc-prompt"}, promptText(q)), cardDetail(q), h("div",{class:"hint",style:"margin-top:14px"},"Tap or press space to flip")]),
+                : [q.passage ? h("div",{class:"passage"},q.passage) : null, dataTable(q.table), h("div",{class:"fc-prompt"}, promptText(q)), cardDetail(q), h("div",{class:"hint",style:"margin-top:14px"},"Tap or press space to flip")]),
       flipped ? h("div",{class:"toolbar",style:"justify-content:center"},
           h("button",{type:"button",onclick:()=>next(false)},"Still learning"),
           h("button",{type:"button",class:"primary",onclick:()=>next(true)},"Got it"))
         : h("div",{class:"toolbar",style:"justify-content:center"},
           h("button",{type:"button",disabled:i===0,onclick:()=>{i--; flipped=false; draw();}},"← Back"),
           h("button",{type:"button",onclick:()=>next(null)},"Skip →"))));
+    renderMath(overlay);
     const face = overlay.querySelector(".fc-face"); if (face) face.focus();
   }
   function onKey(e){
@@ -588,6 +625,7 @@ function renderWaiting(title, text){
 /* ---------- print & export ---------- */
 function printBlock(q, i, withSpace){
   const out=[h("div",{class:"pp"}, h("b",{},(i+1)+". "), q.type==="inline_choice" ? q.prompt.replace(/\{\{(\d+)\}\}/g,(m,k)=>"( "+q.blanks[+k].options.join(" / ")+" )") : (q.prompt||""))];
+  if (q.table) out.unshift(dataTable(q.table));
   if (q.passage) out.unshift(h("div",{class:"pp",style:"border-left:3px solid #999;padding-left:8pt;margin-bottom:6pt"},q.passage));
   const lettered = ch => h("div",{}, ch.map((c,k)=>h("div",{},"   "+L[k]+". "+c)));
   switch(q.type){
@@ -611,7 +649,7 @@ function keyRow(q,i){
           : asText(answerText(q)).replace(/\n/g,"; ");
   return h("tr",{}, h("td",{},String(i+1)), h("td",{},a), h("td",{},q.explanation||""));
 }
-function doPrint(nodes){ const p=document.getElementById("print"); fill(p, ...nodes); window.print(); }
+function doPrint(nodes){ const p=document.getElementById("print"); fill(p, ...nodes); renderMath(p); window.print(); }
 function printQuiz(r, withKey){
   const sess=S.state.session||{}, quiz=r.quiz;
   const nodes=[h("h1",{}, quiz.title||sess.title||"Practice test"),
@@ -667,6 +705,7 @@ function render(){
   renderResults(r);
 }
 applyPrefs();
+window.addEventListener("load", ()=>renderMath(app()));   // KaTeX scripts are deferred
 refresh(true);
 </script>
 </body>

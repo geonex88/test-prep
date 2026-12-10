@@ -182,6 +182,12 @@ Menu label: "Two-part (answer + evidence or reasoning)". This is the "evidence-b
 ```
 `part_b.answer` may be a list for "choose two sentences".
 
+## Math, tables and data
+
+- **Math** uses LaTeX between `\(` and `\)` inline, or `$$ ... $$` on its own line, in any prompt, choice, passage, explanation or model answer. In JSON, backslashes double: `"What is \\(\\frac{3}{4} \\times 2^{3}\\)?"`. The page renders it with KaTeX (bundled, works offline), and read-aloud says it in words ("3 over 4 times 2 cubed"). Don't use single `$` (it's left alone so prices like $5 stay plain).
+- **Not inside drop-downs:** `matching.right`, `classify.categories` and `inline_choice` options appear in drop-down menus, which can't show formatted math. Write them in plain text (`x^2`, `3/4`), or use mc instead. The validator warns.
+- **Data tables** for graph and data questions: add `"table": {"caption": "Plant height", "headers": ["Week", "Height (cm)"], "rows": [["1","4"],["3","12"]]}` to any question. It shows above the prompt, prints, and is read aloud. Good for `data` angle questions in science, math and social studies.
+
 ## 4. Writing in plain language
 
 Students should struggle with the *idea*, never with the *wording*.
